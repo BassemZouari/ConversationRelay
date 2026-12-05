@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- 16 px drawing of relay-mark.svg: one chevron, pixel-aligned. -->
+  <rect x="0" y="0" width="16" height="16" rx="3.5" fill="#2c4fd0"/>
+  <path d="M4.5 3h7A2 2 0 0 1 13.5 5v4a2 2 0 0 1-2 2H7.5L4.5 13.5V11A2 2 0 0 1 2.5 9V5a2 2 0 0 1 2-2z" fill="#ffffff"/>
+  <path d="M6.5 5l2 2-2 2" fill="none" stroke="#2c4fd0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

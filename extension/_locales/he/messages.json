@@ -1,0 +1,11 @@
+{
+   "extensionDescription": {
+      "message": "לאחר תשובת ChatGPT, שלח את הודעת ההמשך שבחרת רק בלשוניות שהפעלת. HANDOFF מסכם תוכן שיחה נגיש להעברה לשיחה חדשה."
+   },
+   "extensionName": {
+      "message": "Conversation Relay"
+   },
+   "popupInitFailed": {
+      "message": "לא ניתן לאתחל את Conversation Relay. פתח מחדש את חלון התוסף או טען מחדש את התוסף."
+   }
+}

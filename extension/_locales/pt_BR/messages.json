@@ -1,0 +1,11 @@
+{
+   "extensionDescription": {
+      "message": "Após respostas do ChatGPT, envia seu texto só nas abas ativadas. HANDOFF resume o conteúdo acessível para outro chat."
+   },
+   "extensionName": {
+      "message": "Conversation Relay"
+   },
+   "popupInitFailed": {
+      "message": "Não foi possível iniciar o Conversation Relay. Reabra a janela da extensão ou recarregue a extensão."
+   }
+}

@@ -1,0 +1,11 @@
+{
+   "extensionDescription": {
+      "message": "بعد رد ChatGPT، يرسل نص المتابعة الذي اخترته في التبويبات المفعّلة فقط. يلخّص HANDOFF محتوى المحادثة المتاح."
+   },
+   "extensionName": {
+      "message": "Conversation Relay"
+   },
+   "popupInitFailed": {
+      "message": "تعذر تشغيل Conversation Relay. أعد فتح النافذة المنبثقة أو أعد تحميل الإضافة."
+   }
+}

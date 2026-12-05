@@ -1,0 +1,11 @@
+{
+   "extensionDescription": {
+      "message": "پس از پاسخ ChatGPT، متن ادامه فقط در زبانه‌های فعال‌شده ارسال می‌شود. HANDOFF محتوای در دسترس گفتگو را خلاصه می‌کند."
+   },
+   "extensionName": {
+      "message": "Conversation Relay"
+   },
+   "popupInitFailed": {
+      "message": "Conversation Relay راه‌اندازی نشد. پنجرهٔ افزونه را دوباره باز کنید یا افزونه را بارگذاری مجدد کنید."
+   }
+}

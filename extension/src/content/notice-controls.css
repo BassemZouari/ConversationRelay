@@ -1,0 +1,172 @@
+/* One shared, single-row control system for every active in-page notice. */
+.cs3-notice-row{display:flex!important;flex-flow:row nowrap!important;align-items:center!important;gap:6px!important;box-sizing:border-box!important;white-space:nowrap!important;overflow:hidden!important;max-width:calc(100vw - 16px)!important;min-width:0!important;}
+.cs3-notice-caption{min-width:0!important;flex:1 1 auto!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
+.cs3-notice-actions{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:4px!important;align-items:center!important;flex:0 0 auto!important;min-width:max-content!important;max-width:none!important;overflow:visible!important;scrollbar-width:none;}
+.cs3-notice-actions::-webkit-scrollbar{display:none}
+.cs3-notice-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;min-height:26px!important;height:26px!important;min-width:max-content!important;flex:0 0 auto!important;border:1px solid rgba(255,255,255,.23)!important;border-radius:999px!important;background:rgba(255,255,255,.12)!important;color:#fff!important;padding:2px 8px!important;font:650 11px/1 system-ui,-apple-system,Segoe UI,sans-serif!important;letter-spacing:0!important;white-space:nowrap!important;cursor:pointer!important;user-select:none!important;}
+.cs3-notice-btn[data-action="stop"]{background:rgba(160,48,48,.34)!important;}
+.cs3-notice-btn[data-action="resolve"]{background:rgba(31,125,101,.72)!important;border-color:rgba(158,180,166,.55)!important;}
+.cs3-notice-btn:disabled{cursor:not-allowed!important;opacity:.48!important;}
+.cs3-notice-btn:focus-visible{outline:2px solid #a7d8ff!important;outline-offset:1px!important;}
+.cs3-notice-btn[hidden]{display:none!important;}
+.cs3-notice-btn-icon{font-size:13px!important;line-height:1!important;flex:none!important;}
+@media(max-width:550px){.cs3-notice-row{gap:4px!important}.cs3-notice-btn{padding:2px 5px!important;font-size:10px!important}.cs3-notice-actions{gap:3px!important}}
+
+/* On small screens action buttons remain together on the second row if needed. */
+@media(max-width:395px){.cs3-notice-actions{min-width:0!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important}.cs3-notice-caption{flex-basis:auto!important}.cs3-notice-row{min-width:0!important}}
+
+/* A brown notice must NEVER exceed the red/green ChatSequel badge height.
+   Keep Stop, Pause/Resume and Continue Now on the same horizontal line.
+   When space is tight, truncate caption (not the action group). */
+.cs3-notice-row,
+#chatsequel-pause-notice,
+#chatsequel-handoff-countdown,
+#chatsequel-handoff-automatic,
+#chatsequel-countdown,
+#chatsequel-resume-at-countdown{
+ display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+ height:var(--cs3-badge-height,30px)!important;
+ min-height:0!important;max-height:var(--cs3-badge-height,30px)!important;
+ padding-block:0!important;box-sizing:border-box!important;
+ border-radius:999px!important;overflow:hidden!important;
+ white-space:nowrap!important;
+}
+.cs3-notice-row>.cs3-notice-caption{
+ display:block!important;min-width:0!important;flex:1 1 auto!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+.cs3-notice-row>.cs3-notice-actions{
+ display:flex!important;flex-flow:row nowrap!important;flex:0 0 auto!important;
+ min-width:max-content!important;max-width:none!important;overflow:visible!important;
+ white-space:nowrap!important;
+}
+/* Do not allow stale v1.0.16 two-line classes to expand notices. */
+.cs3-notice-row.cs3-notice-two-line{
+ flex-flow:row nowrap!important;align-items:center!important;gap:6px!important;
+ height:var(--cs3-badge-height,30px)!important;
+ min-height:0!important;max-height:var(--cs3-badge-height,30px)!important;
+ padding-block:0!important;
+}
+.cs3-notice-row.cs3-notice-icon-actions .cs3-notice-btn > span:not(.cs3-notice-btn-icon){display:none!important}
+.cs3-notice-row.cs3-notice-icon-actions .cs3-notice-btn{
+ min-width:26px!important;width:26px!important;padding:0!important;
+}
+.cs3-notice-row.cs3-notice-icon-actions > .cs3-notice-caption{flex:1 1 0!important;}
+
+/* A stale two-line rule from a previously loaded extension stylesheet may
+   have ID-specific !important declarations. Win that cascade too. */
+html body #chatsequel-countdown.cs3-notice-two-line,
+html body #chatsequel-handoff-automatic.cs3-notice-two-line,
+html body #chatsequel-handoff-countdown.cs3-notice-two-line,
+html body #chatsequel-pause-notice.cs3-notice-two-line,
+html body #chatsequel-resume-at-countdown.cs3-notice-two-line{
+ height:var(--cs3-badge-height,30px)!important;
+ max-height:var(--cs3-badge-height,30px)!important;
+ min-height:0!important;
+ flex-flow:row nowrap!important;align-items:center!important;
+ padding-block:0!important;
+}
+/* v1.0.27 — blue, localized progress is never presented as a brown blocker.
+   Progress has no faux Stop/Pause/Continue Now controls: those remain
+   available through the green ChatSequel badge / popup. */
+#chatsequel-pause-notice.cs3-notice-information{
+ background:rgba(23,70,122,.97)!important;
+ border:1px solid rgba(129,193,255,.55)!important;
+ color:#eaf5ff!important;
+ box-shadow:0 2px 12px rgba(0,0,0,.18)!important;
+}
+#chatsequel-pause-notice.cs3-notice-information>.cs3-notice-actions{display:none!important}
+#chatsequel-pause-notice.cs3-notice-information>.cs3-notice-caption{
+ flex:1 1 auto!important;text-align:start!important;
+}
+
+/* Notices removed by the shared arbiter remain in the DOM for their original
+   owners, but cannot paint, intercept clicks, or cover another notice. */
+.cs3-notice-row[data-cs3-suppressed="true"],#chatsequel-prior-handoff-notice[data-cs3-suppressed="true"]{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+
+/* An already-open tab can retain v1.0.40's injected stylesheet after an
+   extension reload. It used an ID-specific !important display:none for
+   Resume at's action group. Explicitly supersede that legacy rule with
+   higher specificity; otherwise the new JS creates buttons that stay hidden. */
+html body #chatsequel-resume-at-countdown > .cs3-notice-actions{
+ display:flex!important;
+ flex-flow:row nowrap!important;
+ align-items:center!important;
+ flex:0 0 auto!important;
+ min-width:max-content!important;
+ visibility:visible!important;
+}
+/* The old two-line Resume-at override forced a full-width action row under
+   the caption. It contradicted the shared one-line notice policy and could
+   place duplicate-looking controls below the visible pill. The shared
+   .cs3-notice-row and .cs3-notice-actions rules above now own the layout.
+   Native ChatGPT file attachment cards are intentionally untouched. */
+
+/* ------------------------------------------------------------------------
+   Conversation Relay in-page palette (DESIGN.md, In-page controls).
+   Dark pills read on both ChatGPT themes. These rules override the inherited
+   inline colors; geometry and placement stay with the scripts above.
+   Contrast on the pill surface #1b1c1f: text #f2f2f3 16:1, muted #b4b7bd 9:1,
+   stop #ffb1ab 10:1, focus ring #ffffff 17:1; accent button #8aa3ff with
+   #0d1430 text 7.6:1; attention surface #2e2410 with #f2f2f3 text 14:1.
+   Button outlines (WCAG 1.4.11, 3:1 against the pill): neutral #868a91 is
+   4.9:1 / 4.4:1 / 4.3:1 on the neutral, attention and information pills;
+   stop #d0807a is 5.7:1 / 5.1:1 / 5.0:1; accent #8aa3ff 7.1:1 / 6.4:1 / 6.2:1.
+   Emphasis matches the popup: Pause or Resume is the filled primary action,
+   Stop is the danger outline, Continue now is a neutral outline.
+   ------------------------------------------------------------------------ */
+#chatsequel-countdown,
+#chatsequel-pause-notice,
+#chatsequel-resume-at-countdown,
+#chatsequel-handoff-countdown,
+#chatsequel-handoff-automatic,
+#chatsequel-prior-handoff-notice{
+ background:#1b1c1f!important;color:#f2f2f3!important;
+ border:1px solid rgba(255,255,255,.12)!important;
+ box-shadow:0 2px 10px rgba(0,0,0,.24)!important;
+ font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif!important;
+ font-size:13px!important;font-weight:600!important;backdrop-filter:none!important;
+}
+#chatsequel-countdown .cs3-notice-caption,
+.cs3-notice-row>.cs3-notice-caption{font-weight:600!important;font-size:13px!important;}
+/* Waiting for the user: paused, blocked, a notice, or a HANDOFF in progress. */
+#chatsequel-countdown[data-relay-tone="attention"],
+#chatsequel-pause-notice,
+#chatsequel-handoff-countdown,
+#chatsequel-handoff-automatic,
+#chatsequel-prior-handoff-notice{
+ background:#2e2410!important;border-color:#8a6420!important;
+}
+#chatsequel-pause-notice.cs3-notice-information{
+ background:#1d2647!important;border-color:#4a5fa8!important;color:#eef1ff!important;
+}
+.cs3-notice-btn{
+ background:rgba(255,255,255,.08)!important;border:1px solid #868a91!important;
+ color:#f2f2f3!important;font:600 11.5px/1 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif!important;
+}
+.cs3-notice-btn:hover:not(:disabled){background:rgba(255,255,255,.16)!important;}
+.cs3-notice-btn[data-action="stop"]{color:#ffb1ab!important;background:rgba(255,154,147,.10)!important;border-color:#d0807a!important;}
+.cs3-notice-btn[data-action="stop"]:hover:not(:disabled){background:rgba(255,154,147,.18)!important;}
+.cs3-notice-btn[data-action="pause"],
+.cs3-notice-btn[data-action="resume"],
+.cs3-notice-btn[data-action="resolve"]{background:#8aa3ff!important;border-color:#8aa3ff!important;color:#0d1430!important;}
+.cs3-notice-btn[data-action="pause"]:hover:not(:disabled),
+.cs3-notice-btn[data-action="resume"]:hover:not(:disabled),
+.cs3-notice-btn[data-action="resolve"]:hover:not(:disabled){background:#b3c3ff!important;border-color:#b3c3ff!important;}
+.cs3-notice-btn:disabled,
+.cs3-notice-btn[data-action="pause"]:disabled,
+.cs3-notice-btn[data-action="resume"]:disabled,
+.cs3-notice-btn[data-action="resolve"]:disabled{background:transparent!important;border-color:rgba(255,255,255,.18)!important;color:#9a9ea6!important;opacity:1!important;}
+.cs3-notice-btn:focus-visible,
+.cs3-notice-row>.cs3-notice-caption:focus-visible,
+#chatsequel-status-badge:focus-visible{outline:2px solid #ffffff!important;outline-offset:2px!important;}
+/* The status chip: Relay's accent while on, neutral while off (off is not an
+   error). The label says which, so color is never the only signal. */
+#chatsequel-status-badge{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif!important;font-weight:600!important;}
+#chatsequel-status-badge>.cs3-badge-on{background:#2c4fd0!important;color:#ffffff!important;}
+#chatsequel-status-badge>.cs3-badge-off{background:#3a3c41!important;color:#ecedef!important;}
+@media (forced-colors:active){
+ #chatsequel-countdown,#chatsequel-pause-notice,#chatsequel-resume-at-countdown,#chatsequel-handoff-countdown,
+ #chatsequel-handoff-automatic,#chatsequel-prior-handoff-notice,#chatsequel-status-badge>span{border:1px solid CanvasText!important;}
+ .cs3-notice-btn{border:1px solid ButtonText!important;}
+}

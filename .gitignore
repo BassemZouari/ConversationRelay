@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.test-artifacts/
+*.log
+# never commit packages, keys, secrets or local tool state
+*.crx
+*.pem
+*.zip
+.env
+.env.*
+__pycache__/

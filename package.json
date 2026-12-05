@@ -1,0 +1,8 @@
+{
+  "name": "conversation-relay",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "python -I tools/package.py --target managed"
+  }
+}

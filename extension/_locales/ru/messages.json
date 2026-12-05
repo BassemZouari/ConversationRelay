@@ -1,0 +1,11 @@
+{
+   "extensionDescription": {
+      "message": "После ответа ChatGPT отправляет заданный текст только в активированных вкладках. HANDOFF кратко переносит доступный контекст."
+   },
+   "extensionName": {
+      "message": "Conversation Relay"
+   },
+   "popupInitFailed": {
+      "message": "Не удалось запустить Conversation Relay. Снова откройте окно расширения или перезагрузите расширение."
+   }
+}

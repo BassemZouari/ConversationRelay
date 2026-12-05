@@ -1,0 +1,11 @@
+{
+   "extensionDescription": {
+      "message": "Sau câu trả lời ChatGPT, chỉ gửi lời nhắc tiếp tục ở tab đã bật. HANDOFF tóm tắt nội dung chat có thể truy cập."
+   },
+   "extensionName": {
+      "message": "Conversation Relay"
+   },
+   "popupInitFailed": {
+      "message": "Không thể khởi tạo Conversation Relay. Hãy mở lại cửa sổ bật lên hoặc tải lại tiện ích."
+   }
+}

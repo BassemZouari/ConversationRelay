@@ -1,0 +1,11 @@
+{
+   "extensionDescription": {
+      "message": "Sendet nach ChatGPT-Antworten nur in aktivierten Tabs deinen Fortsetzungstext. HANDOFF fasst zugängliche Chatinhalte zusammen."
+   },
+   "extensionName": {
+      "message": "Conversation Relay"
+   },
+   "popupInitFailed": {
+      "message": "Conversation Relay konnte nicht gestartet werden. Öffnen Sie das Popup erneut oder laden Sie die Erweiterung neu."
+   }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Conversation Relay mark: a reply bubble whose content moves forward.
+       Original artwork for this project. Accent #2c4fd0 (DESIGN.md). -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#2c4fd0"/>
+  <path d="M40 28h48a18 18 0 0 1 18 18v26a18 18 0 0 1-18 18H58l-20 16v-16.6A18 18 0 0 1 22 72V46a18 18 0 0 1 18-18z" fill="#ffffff"/>
+  <path d="M50 46l13 13-13 13M70 46l13 13-13 13" fill="none" stroke="#2c4fd0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

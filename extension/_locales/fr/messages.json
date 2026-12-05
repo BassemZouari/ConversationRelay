@@ -1,0 +1,11 @@
+{
+   "extensionDescription": {
+      "message": "Après chaque réponse ChatGPT, envoie votre texte seulement dans les onglets activés. HANDOFF résume le contexte accessible."
+   },
+   "extensionName": {
+      "message": "Conversation Relay"
+   },
+   "popupInitFailed": {
+      "message": "Conversation Relay n’a pas pu démarrer. Rouvrez la fenêtre de l’extension ou rechargez l’extension."
+   }
+}

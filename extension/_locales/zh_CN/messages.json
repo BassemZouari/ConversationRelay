@@ -1,0 +1,11 @@
+{
+   "extensionDescription": {
+      "message": "ChatGPT 回复后，仅在手动启用的标签页发送指定续聊文本。HANDOFF 将可访问的对话内容整理后移至新聊天。"
+   },
+   "extensionName": {
+      "message": "Conversation Relay"
+   },
+   "popupInitFailed": {
+      "message": "Conversation Relay 无法初始化。请重新打开弹窗或重新加载扩展程序。"
+   }
+}

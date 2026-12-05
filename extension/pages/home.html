@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Conversation Relay</title>
+  <link rel="stylesheet" href="../assets/css/relay/tokens.css">
+  <link rel="stylesheet" href="../assets/css/relay/popup.css">
+</head>
+<body>
+  <main class="appMain viewSurface relay-main" id="appMain">
+    <header class="top relay-top">
+      <img class="relay-mark" src="../assets/images/icons/app/icon32.png" alt="" width="20" height="20">
+      <h1 class="relay-name">Conversation Relay</h1>
+      <span class="footerVersion relay-version" id="footerVersion">—</span>
+      <div class="live-stats" hidden>
+        <div class="live-stat"><span>Count</span><strong id="liveCount" aria-live="polite" aria-atomic="true">—</strong></div>
+        <div class="live-stat token-stat"><span>Maximum</span><strong id="liveMax">—</strong></div>
+      </div>
+    </header>
+    <section class="relay-target" id="relayTarget" aria-label="Conversation"><span class="relay-eyebrow">This conversation</span> <span class="relay-target-title" id="relayTargetTitle">Checking the current tab…</span> <span class="relay-target-note" id="relayTargetNote" hidden>In a project</span></section>
+    <section class="hero-card relay-card" id="relayCard" data-tone="neutral" aria-labelledby="relayHeadline">
+      <div class="relay-headline">
+        <span class="relay-dot" aria-hidden="true"></span>
+        <h2 id="relayHeadline">Checking…</h2>
+        <span class="relay-count" id="relayCount"></span>
+      </div>
+      <p class="relay-detail" id="relayDetail"></p>
+      <p class="relay-reason" id="relayReason" hidden></p>
+      <p class="relay-next" id="relayNext" hidden></p>
+      <div class="relay-track" id="relayTrack" hidden><span class="relay-track-fill" id="relayTrackFill"></span></div>
+      <div class="hero-status-summary relay-legacy" hidden>
+        <div class="hero-connection-mark">✓</div>
+        <div class="hero-status-copy">
+          <div id="tabStatus" class="tab-status checking">Checking the current tab…</div>
+          <div id="detailStatus" class="detail-status">Rebuild engine</div>
+        </div>
+        <div id="status" class="status off">…</div>
+        <button id="statusDetailsToggle" class="status-details-toggle" type="button" aria-controls="statusNoticePopover" aria-expanded="false" aria-label="Show details" hidden>ⓘ <span id="statusDetailsLabel">Details</span></button>
+      </div>
+      <div id="statusNoticePopover" class="status-notice-popover relay-recovery" role="region" aria-label="What to do" hidden>
+        <div class="status-notice-heading">
+          <strong id="statusNoticeHeading">Status details</strong>
+          <button type="button" id="statusDetailsClose" aria-label="Close details">×</button>
+        </div>
+        <div id="sendSafetyWarning" class="send-safety-warning" role="alert" hidden>
+          <strong id="sendSafetyTitle" class="send-safety-title"></strong>
+          <div id="sendSafetyMaxStep" class="send-safety-step" hidden></div>
+          <div id="sendSafetyText" class="send-safety-step"></div>
+          <div id="closedTabReview" class="closed-tab-review" role="group" hidden>
+            <div id="closedTabReviewHelp"></div>
+            <button type="button" id="reviewClosedTabSkip" class="closed-tab-skip-button">I checked this chat — skip old attempt</button>
+          </div>
+        </div>
+        <div id="staleClickedRecovery" class="send-safety-warning" role="group" hidden>
+          <span id="staleClickedHelp">An earlier Send could not be verified. If you can see it in the chat, acknowledge it; otherwise you may skip the old attempt WITHOUT sending it or counting it.</span>
+          <button type="button" id="confirmStaleClicked" class="mini-button">I verified it was sent. Unlock</button>
+          <button type="button" id="skipStaleClicked" class="mini-button">Skip this stuck attempt. No send</button>
+          <div id="staleClickedStatus" role="status"></div>
+        </div>
+      </div>
+      <div class="activity-track" hidden>
+        <div class="activity-step activity-watch"><span class="activity-dot"></span><span>Watch</span></div>
+        <span class="activity-line"></span>
+        <div class="activity-step activity-wait"><span class="activity-dot"></span><span>Wait</span></div>
+        <span class="activity-line"></span>
+        <div class="activity-step activity-send"><span class="activity-dot"></span><span>Continue</span></div>
+      </div>
+      <div id="freshRecoveryRestart" class="fresh-recovery-restart" role="group" hidden>
+        <span id="freshRecoveryHelp">The old attempt was safely skipped. Start a NEW continuation from this completed reply. No old Send will be retried.</span>
+        <button type="button" id="freshRecoveryButton" class="closed-tab-skip-button">Start a new continuation</button>
+      </div>
+      <div class="relay-actions action-row">
+        <button id="toggleTab" class="tab-toggle primary-action relay-btn relay-btn-primary" type="button" disabled>Enable on this tab</button>
+        <button id="pauseTab" type="button" disabled class="relay-btn relay-btn-primary">Pause</button>
+        <button id="resumeTab" type="button" disabled class="relay-btn relay-btn-primary">Resume</button>
+        <button id="relayAdjustLimit" type="button" class="relay-btn relay-btn-primary" hidden>Change maximum</button>
+        <button id="stopTab" type="button" disabled class="relay-btn relay-btn-stop" aria-describedby="relayStopNote">Stop</button>
+      </div>
+      <p class="relay-stop-note" id="relayStopNote" hidden>Stop turns Relay off for this conversation.</p>
+    </section>
+    <p class="sr-only" id="relayAnnouncer" aria-live="polite" aria-atomic="true"></p>
+    <section class="relay-alerts" id="relayAlerts" aria-label="HANDOFF status">
+      <div id="handoffManualNotice" class="handoff-manual-notice" role="alert" aria-live="assertive" hidden></div>
+      <div id="handoffSourceNotice" class="handoff-source-notice" role="status" aria-live="polite" hidden></div>
+      <div id="handoffUnboundNotice" class="handoff-unbound-notice" role="status" aria-live="polite" hidden>
+        <p id="handoffUnboundText"></p>
+        <a id="handoffVerifiedDestination" href="#" target="_blank" rel="noopener noreferrer" hidden>Review previously delivered HANDOFF chat ↗</a>
+      </div>
+      <div id="handoffPanel" class="rebuild-handoff handoff-live-panel hidden">
+        <div class="handoff-live-header"><strong>HANDOFF prepared</strong><span id="handoffCountdown" class="rebuild-countdown" aria-live="polite">15s</span></div>
+        <p id="handoffReviewText" class="handoff-review">30 seconds to open a new chat, then 15 seconds before automatic sending.</p>
+        <div class="rebuild-handoff-actions handoff-live-actions">
+          <button id="handoffPause" type="button">Pause</button>
+          <button id="handoffResume" type="button" hidden>Resume</button>
+          <button id="handoffNow" type="button">CONTINUE NOW</button>
+          <button id="handoffRestartFailed" type="button" hidden>Restart HANDOFF</button>
+          <button id="handoffDiscardFailed" type="button" hidden>Discard failed HANDOFF</button>
+          <button id="handoffReturnToSource" type="button" hidden>Return to original chat</button>
+          <button id="handoffResolveDraftConflict" type="button" hidden>Save existing draft &amp; continue</button>
+          <button id="handoffDismiss" type="button" hidden>STOP</button>
+          <button id="handoffResumeOriginal" type="button" hidden>Return to original chat</button>
+        </div>
+        <details class="handoff-context-details">
+          <summary>Preview HANDOFF context</summary>
+          <p id="handoffContextInfo">Visible excerpts may be incomplete.</p>
+          <div class="rebuild-handoff-actions handoff-context-actions">
+            <button id="handoffRefresh" type="button">Refresh visible context</button>
+            <button id="handoffCopy" type="button">Copy HANDOFF backup</button>
+          </div>
+          <textarea id="handoffPreview" readonly spellcheck="false" aria-label="HANDOFF preview"></textarea>
+        </details>
+      </div>
+      <div id="handoffBlockerPanel" class="handoff-blocker-panel hidden" role="region" aria-label="Blocked HANDOFF review">
+        <strong id="handoffBlockerTitle">HANDOFF needs review</strong>
+        <p id="handoffBlockerDetails" class="handoff-blocker-details"></p>
+        <p id="handoffBlockerWarning" class="handoff-blocker-warning">A previous HANDOFF reached the Send stage. It may already exist in a new chat. Review that chat before restarting.</p>
+        <p id="handoffRecoveryGuide" class="handoff-recovery-guide" hidden></p>
+        <div class="handoff-blocker-actions">
+          <button id="handoffOpenPrevious" type="button" hidden>Open previous HANDOFF tab</button>
+          <button id="handoffBlockedBackup" type="button">Download previous backup</button>
+          <button id="handoffRecoverStopped" type="button" hidden>Restart safe HANDOFF</button>
+          <button id="handoffArchiveStale" type="button" hidden>Archive old HANDOFF</button>
+        </div>
+        <label id="handoffReviewLabel" class="handoff-blocker-confirm"><input id="handoffReviewConfirm" type="checkbox"><span>I checked the previous chat and confirmed that its HANDOFF message was NOT sent.</span></label>
+        <button id="handoffResolve" type="button" disabled>Restart HANDOFF after review</button>
+      </div>
+    </section>
+    <section class="relay-section relay-mode" id="relayMode" aria-labelledby="relayModeLegend">
+      <fieldset class="relay-segmented" id="relayModeGroup" disabled>
+        <legend class="relay-section-title" id="relayModeLegend">Mode</legend>
+        <div class="relay-segments">
+          <label class="relay-segment"><input type="radio" name="relayMode" value="standard"><span>Standard</span></label>
+          <label class="relay-segment"><input type="radio" name="relayMode" value="timing"><span>Timing</span></label>
+          <label class="relay-segment"><input type="radio" name="relayMode" value="smart"><span>Smart</span></label>
+        </div>
+      </fieldset>
+      <p class="relay-mode-description" id="relayModeDescription"></p>
+      <label class="relay-inline-field" id="relayTimingField" hidden>
+        <span>Pause after replies that finish in under</span>
+        <select id="relayTimingThreshold"></select>
+      </label>
+      <label class="relay-check" id="relayUncertainField" hidden><input type="checkbox" id="relayAllowUncertain"><span>Continue on tentative next steps</span></label>
+      <p class="relay-mode-status" id="scContinuationStatus" role="status"></p>
+    </section>
+    <details class="relay-disclosure" id="relaySettings">
+      <summary><span class="relay-disclosure-title">Message and limits</span><span class="relay-summary-value" id="relaySettingsSummary"></span></summary>
+      <div class="relay-disclosure-body">
+        <label class="phrase-field compact-label v2-field"><span>Message</span><input id="phrase" type="text" maxlength="100" value="Continue"></label>
+        <div class="settings-grid v2-settings-grid">
+          <label class="compact-label control-field">
+            <span>Delay</span>
+            <select id="delayMs"><option value="1000">1 sec</option><option value="1800">1.8 sec</option><option value="3000">3 sec</option><option value="5000">5 sec</option><option value="10000">10 sec</option><option value="15000">15 sec</option><option value="30000">30 sec</option><option value="60000">1 min</option></select>
+          </label>
+          <label class="compact-label control-field"><span>Maximum</span><input id="maxContinues" type="number" min="1" max="10000" value="50"></label>
+          <label class="unlimited-control"><span class="unlimited-copy"><strong>Unlimited</strong><small>∞</small></span><span class="switch-control compact-switch"><input id="unlimited" type="checkbox"><span class="switch-track"><span class="switch-thumb"></span></span></span></label>
+        </div>
+        <div class="footer-row utility-row">
+          <button id="reset" type="button" class="mini-button utility-reset" title="Reset the continuation count for this tab to zero">Reset count</button>
+          <button id="showRestore" class="mini-button secondary" type="button" title="Restore a missing continuation count after Chrome restarted; no message is sent">Restore count</button>
+          <button id="teachShortcut" type="button" class="mini-button utility-teach" title="Teach Conversation Relay to recognize a button or message on this ChatGPT page">Teach</button>
+          <button id="saveDefault" class="mini-button default-button utility-default" title="Save the current settings as defaults for future tabs">Save as default</button>
+        </div>
+        <div id="restorePanel" class="rebuild-handoff hidden">
+          <strong>Add missing count from previous Chrome session</strong>
+          <p>If Chrome lost this tab's count, enter the missing number (for example, 43). Only this tab changes. Recovery is allowed once per tab; no message is sent.</p>
+          <div class="rebuild-handoff-actions">
+            <input id="restoreValue" type="number" min="0" max="10000" step="1" placeholder="Missing old count">
+            <button id="restoreApply" type="button">Add count</button>
+            <button id="restoreCancel" type="button">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </details>
+    <details class="relay-disclosure" id="relayMore">
+      <summary><span class="relay-disclosure-title">Schedule and HANDOFF</span></summary>
+      <div class="relay-disclosure-body">
+        <div class="relay-subsection" id="relayResumeAt">
+          <div class="relay-subsection-head">
+            <h3 class="relay-section-title">Resume at a set time</h3>
+            <button id="resumeAtToggle" type="button" class="mini-button secondary" aria-expanded="false" aria-controls="resumeAtPanel">Resume at…</button>
+          </div>
+          <div id="resumeAtPanel" class="resume-at-panel hidden" role="region" aria-label="Scheduled one-time continuation">
+            <div class="resume-at-heading">
+              <strong>Resume at</strong>
+              <span>One-time send</span>
+              <button id="resumeAtClose" type="button" aria-label="Close Resume at" title="Close">×</button>
+            </div>
+            <div class="resume-at-row">
+              <label class="compact-label"><span>Time</span><input id="resumeAtTime" type="time" step="60" aria-label="Time to resume"></label>
+              <button id="resumeAtSchedule" type="button">Schedule once</button>
+              <button id="resumeAtCancel" type="button" hidden>Cancel</button>
+            </div>
+            <p id="resumeAtStatus" class="resume-at-status" role="status" aria-live="polite">30s delay · send draft or Text once.</p>
+          </div>
+        </div>
+        <section class="handoff-hub relay-subsection" aria-label="HANDOFF">
+          <div class="handoff-hub-heading">
+            <h3 class="relay-section-title">HANDOFF to a new chat</h3>
+            <span class="handoff-steps" aria-label="New chat after 30 s, then sends after 15 s">30 s → 15 s</span>
+          </div>
+          <p class="rebuild-note relay-help">When a conversation is full, HANDOFF opens a new chat after 30 seconds, adds the saved context and sends it after another 15 seconds. Pause, Stop and Continue now work in both stages.</p>
+          <div class="handoff-hub-head">
+            <button type="button" id="handoffPromptFileToggle" class="mini-button secondary handoff-prompt-file-toggle" aria-controls="handoffPromptFilePanel" aria-expanded="false">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.6-8.9 8.9a6 6 0 0 1-8.5-8.5l9.5-9.5a4 4 0 0 1 5.7 5.7l-9.6 9.6a2 2 0 0 1-2.8-2.8l8.8-8.8"></path></svg>
+              <span>Prompt file</span><span class="handoff-prompt-file-dot" aria-hidden="true"></span>
+            </button>
+            <button type="button" id="handoffAttachmentOptionsToggle" class="mini-button secondary handoff-prompt-file-toggle" aria-controls="handoffAttachmentOptionsPanel" aria-expanded="false">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h4m4 0h8M4 17h8m4 0h4M8 4v6m8 4v6"></path></svg><span>What’s included</span>
+            </button>
+            <button type="button" id="handoffViewerOpen" class="mini-button secondary handoff-viewer-open" title="Edit HANDOFF sections in a large ChatGPT-page window. Remove excerpts and save safely; no Send.">Edit HANDOFF</button>
+            <button type="button" id="handoffManual" class="mini-button secondary handoff-manual" title="Manual rescue even when Auto Continue is inactive: open a new chat in this tab, transfer context, then wait 15 seconds before sending">HANDOFF NOW</button>
+          </div>
+          <div id="handoffPromptFilePanel" class="handoff-prompt-file-panel" role="region" aria-label="HANDOFF attachment" hidden>
+            <div class="handoff-prompt-file-title">HANDOFF attachment</div>
+            <p id="handoffPromptFileStatus" role="status" aria-live="polite">No attachment selected</p>
+            <p class="handoff-prompt-file-help">TXT, MD, DOCX or PDF, up to 1 MB.</p>
+            <div class="handoff-prompt-file-actions">
+              <button type="button" id="handoffPromptFileChoose">Choose file</button>
+              <button type="button" id="handoffPromptFileRemove" disabled>Remove</button>
+            </div>
+            <input type="file" id="handoffPromptFileInput" accept=".txt,.md,.markdown,.docx,.pdf" hidden>
+            <p id="handoffPromptFileError" class="handoff-prompt-file-error" role="alert" hidden></p>
+          </div>
+          <div id="handoffAttachmentOptionsPanel" class="handoff-attachment-options" role="region" aria-label="Configure HANDOFF attachment" hidden>
+            <label><input type="checkbox" id="handoffIncludeHistory" checked="" disabled=""><span>Attach all captured history</span></label>
+            <label><input type="checkbox" id="handoffIncludePromptFile" checked="" disabled=""><span>Attach selected file</span></label>
+            <p>Applies to new HANDOFFs. History includes messages captured by Conversation Relay.</p>
+            <p id="handoffAttachmentOptionsError" role="alert" hidden></p>
+          </div>
+          <div id="handoffStats" class="cs3-handoff-stats" role="group" aria-label="HANDOFF statistics" hidden>
+            <div class="cs3-stats-row">
+              <div><span id="statsTransfersLabel">Verified HANDOFFs</span><strong id="statsTransfers">—</strong></div>
+              <div><span id="statsChatLabel">Continues in this chat</span><strong id="statsChatContinues">—</strong></div>
+              <div><span id="statsTotalLabel">Count (chain)</span><strong id="statsTotalContinues">—</strong></div>
+            </div>
+            <details id="handoffStatsHistory">
+              <summary id="statsHistoryLabel">Continues per HANDOFF</summary>
+              <ol id="statsHistoryList" class="cs3-stats-history"></ol>
+              <p id="statsHistoryNote" class="cs3-stats-note" hidden></p>
+            </details>
+          </div>
+          <div id="handoffDisplacedPanel" class="handoff-saved-inline hidden">
+            <div class="handoff-saved-meta">
+              <strong id="handoffDisplacedHeading">Saved displaced draft</strong>
+              <p id="handoffDisplacedInfo" class="handoff-saved-info"></p>
+            </div>
+            <div class="handoff-saved-actions">
+              <button id="handoffCopyDisplaced" type="button">Copy displaced draft</button>
+              <button id="handoffDownloadDisplaced" type="button">Download displaced TXT</button>
+            </div>
+          </div>
+          <div id="handoffSavedPanel" class="handoff-saved-inline hidden">
+            <div class="handoff-saved-meta">
+              <strong id="handoffSavedHeading">Saved HANDOFF backup</strong>
+              <p id="handoffSavedInfo" class="handoff-saved-info"></p>
+            </div>
+            <select id="handoffSavedSelect" aria-label="Saved HANDOFF backup" hidden></select>
+            <div class="handoff-saved-actions">
+              <button id="handoffCopySaved" type="button">Copy saved HANDOFF</button>
+              <button id="handoffDownloadSaved" type="button">Download TXT</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </details>
+    <p id="feedback" role="status" class="rebuild-feedback"></p>
+  </main>
+  <section id="aboutView" class="sideView viewSurface hidden" aria-labelledby="aboutViewTitle">
+    <div class="sideViewHeader">
+      <button id="aboutBack" class="sideViewBack" type="button" data-i18n-title="back" data-i18n-aria-label="back" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <h2 id="aboutViewTitle" data-i18n="about">About</h2>
+    </div>
+    <div class="sideViewBody">
+      <div class="appIdentity">
+        <img class="appIdentityIcon" src="../assets/images/icons/app/icon48.png" alt="">
+        <div class="appIdentityText">
+          <div class="appIdentityName" data-i18n="extensionName">Conversation Relay</div>
+          <div id="aboutVersion" class="appIdentityVersion">—</div>
+        </div>
+      </div>
+      <p id="aboutTagline" class="sideViewTagline"></p>
+      <ul id="aboutFeatures" class="featureList"></ul>
+      <section class="privacyPanel" aria-labelledby="privacyPanelTitle">
+        <details class="aboutPrivacyDetails" id="aboutPrivacyDetails">
+          <summary id="privacyPanelTitle"><span>Privacy &amp; permissions</span></summary>
+          <div class="aboutDetailsContent">
+            <p>Conversation Relay accesses conversations on chatgpt.com to continue replies and prepare HANDOFF text. It runs locally; when HANDOFF sends, the selected context is submitted to ChatGPT. Copy report writes to the clipboard only on your explicit click; the extension does not request clipboardRead permission and cannot verify Windows Win+V history.</p>
+            <a id="privacyDetailsLink" href="../pages/privacy.html" target="_blank" rel="noopener noreferrer">Read how permissions and data work ↗</a>
+          </div>
+        </details>
+        <details class="aboutPrivacyDetails" id="aboutSavedDataDetails">
+          <summary><span>Saved data</span></summary>
+          <div class="aboutDetailsContent">
+            <p id="privacySavedStatus" role="status" aria-live="polite">Checking locally saved HANDOFF data…</p>
+            <button id="privacyDeleteSaved" type="button" class="mini-button secondary">Delete saved copies</button>
+            <p class="privacyCaution">Does not reset your counters or send messages. Unfinished or uncertain transfers remain protected against duplicate sends.</p>
+            <details id="betaCard" class="cs3-memory-preferences">
+              <summary class="cs3-memory-preferences-summary"><span>Previous-chat excerpts</span><small id="betaStoredCount">Checking saved excerpts…</small></summary>
+              <div class="cs3-memory-preferences-body">
+                <p>This controls only whether locally saved excerpts may be inherited by the next verified HANDOFF conversation. The HANDOFF engine is always active. No extra Send permission is granted.</p>
+                <label class="cs3-memory-consent" for="betaCarryToggle"><input id="betaCarryToggle" type="checkbox"><span>Carry saved excerpts to the next verified conversation</span></label>
+                <p id="betaLineageStatus" class="cs3-beta-lineage"></p>
+                <div class="cs3-memory-actions">
+                  <button id="betaPreview" type="button">Edit HANDOFF (no Send)</button>
+                  <button id="betaClear" type="button">Clear saved excerpts</button>
+                </div>
+                <p id="betaMessage" role="status" aria-live="polite"></p>
+              </div>
+            </details>
+          </div>
+        </details>
+      </section>
+      <details class="aboutAdvanced">
+        <summary>Advanced language detection</summary>
+        <section id="teachSection">
+          <strong id="teachTitle">Teach Conversation Relay a button or message</strong>
+          <p id="teachHelp">If something is stuck because ChatGPT is in another language, choose what the item is, press Pick, then click that item on the ChatGPT page. Nothing is clicked or sent, and you confirm before anything is saved.</p>
+          <div class="debugActions">
+            <select id="teachRole" aria-label="What is this item?"></select>
+            <button type="button" id="teachPick">Pick on the page</button>
+            <button type="button" id="teachClear">Remove all</button>
+          </div>
+          <ul id="teachList"></ul>
+          <p id="teachStatus" role="status" aria-live="polite"></p>
+        </section>
+      </details>
+    </div>
+  </section>
+  <section id="whatsNewView" class="sideView viewSurface hidden" aria-labelledby="whatsNewViewTitle">
+    <div class="sideViewHeader">
+      <button id="whatsNewBack" class="sideViewBack" type="button" data-i18n-title="back" data-i18n-aria-label="back" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <h2 id="whatsNewViewTitle" data-i18n="whatsNew">What's New</h2>
+    </div>
+    <div class="sideViewBody changelogBody"><p id="changelogLanguageNotice" class="changelogLanguageNotice hidden"></p><div id="whatsNewBody"></div></div>
+  </section>
+  <footer class="praxFooter relay-footer" aria-label="Extension controls">
+    <nav class="footerLinks" data-i18n-aria-label="footerLinksAria" aria-label="Footer links">
+      <button type="button" id="footerDebug">Diagnostics</button>
+      <button type="button" id="footerAbout" data-i18n="about">About</button>
+      <button type="button" id="footerWhatsNew" data-i18n="whatsNew">What’s new</button>
+    </nav>
+    <select id="language" class="footerLanguage" data-i18n-aria-label="language" aria-label="Language"><option value="id">Bahasa Indonesia</option> <option value="de">Deutsch</option> <option value="en">English</option> <option value="es">Español</option> <option value="fr">Français</option> <option value="it">Italiano</option> <option value="pl">Polski</option> <option value="th">ไทย</option> <option value="pt_BR">Português (Brasil)</option> <option value="vi">Tiếng Việt</option> <option value="tr">Türkçe</option> <option value="ru">Русский</option> <option value="he">עברית</option> <option value="ar">العربية</option> <option value="fa">فارسی</option> <option value="ko">한국어</option> <option value="hi">हिन्दी</option> <option value="ja">日本語</option> <option value="zh_CN">简体中文</option> <option value="zh_TW">繁體中文（台灣）</option></select>
+  </footer>
+  <dialog id="handoffViewerDialog" class="debugWindow handoff-viewer-dialog" aria-labelledby="handoffViewerTitle">
+    <header class="debugHeader">
+      <div><strong id="handoffViewerTitle">Conversation Relay · Edit HANDOFF</strong><small id="handoffViewerVersion">v2.0.69</small></div>
+      <div class="debugHeaderActions"><button type="button" id="handoffViewerClose" aria-label="Close HANDOFF viewer">×</button></div>
+    </header>
+    <div class="debugSummary"><span id="handoffViewerKind">Checking current HANDOFF…</span><span id="handoffViewerCount">—</span></div>
+    <pre id="handoffViewerContent" class="debugOutput" tabindex="0" dir="auto">Collecting context…</pre>
+    <p id="handoffViewerStatus" class="debugCopyStatus" role="status" aria-live="polite"></p>
+    <div class="debugActions debugPrimaryActions">
+      <button type="button" id="handoffViewerRefresh">Refresh view</button>
+      <button type="button" id="handoffViewerCopy" disabled>Copy HANDOFF</button>
+      <button type="button" id="handoffViewerDownload" disabled>Download TXT</button>
+    </div>
+  </dialog>
+  <dialog id="debugDialog" class="debugWindow" aria-labelledby="debugDialogTitle">
+    <header class="debugHeader">
+      <div><strong id="debugDialogTitle">Conversation Relay · Diagnostics</strong><small id="debugVersion">—</small></div>
+      <div class="debugHeaderActions">
+        <details id="debugMore" class="debugMore">
+          <summary title="Advanced DEBUG tools" aria-label="Advanced DEBUG tools">⋯</summary>
+          <div class="debugMoreMenu">
+            <button id="debugReconnect" type="button">Reconnect content</button>
+            <button id="debugCopySaved" type="button" disabled>Restore copied DEBUG</button>
+            <button id="debugViewSaved" type="button">View saved</button>
+            <button id="debugDownloadSaved" type="button" disabled>Download saved</button>
+            <button id="i18nAuditToggle" type="button">Start i18n usage audit</button>
+            <button id="i18nAuditDownload" type="button">Export i18n audit (JSON)</button>
+            <button id="i18nAuditClear" type="button">Delete i18n audit data</button>
+          </div>
+        </details>
+        <button type="button" id="debugClose" aria-label="Close">×</button>
+      </div>
+    </header>
+    <div class="debugSummary"><span id="debugConnection">Checking connection…</span><span id="debugMessages">Messages: —</span></div>
+    <pre id="debugOutput" class="debugOutput" tabindex="0">Collecting diagnostics…</pre>
+    <p id="debugCopyStatus" class="debugCopyStatus" role="status" aria-live="polite"></p>
+    <div class="debugActions debugPrimaryActions">
+      <button type="button" id="debugRefresh">Refresh</button>
+      <button type="button" id="debugCopy" disabled>Copy report</button>
+      <button type="button" id="debugDownload" title="Save DEBUG report as a JSON file">Download JSON</button>
+    </div>
+  </dialog>
+  <dialog id="infoDialog" class="rebuildInfoDialog">
+    <h2 id="infoTitle"></h2>
+    <p id="infoText"></p>
+    <button id="closeInfo" type="button">Close</button>
+  </dialog>
+  <script src="../src/shared/i18n/runtime.js"></script>
+  <script src="../src/shared/i18n/usage-audit.js"></script>
+  <script src="../src/shared/graphic-tooltips.js"></script>
+  <script src="../src/smartcontinue/routes.js"></script>
+  <script src="../src/ui/home/popup.js"></script>
+  <script src="../src/ui/home/modules/01-handoff-controls.js"></script>
+  <script src="../src/ui/home/modules/01a-v2-controls.js"></script>
+  <script src="../src/ui/home/modules/01b-handoff-stats.js"></script>
+  <script src="../src/ui/home/modules/02-live-settings.js"></script>
+  <script src="../src/ui/home/modules/03-debug-reports.js"></script>
+  <script src="../src/ui/home/modules/03a-i18n-audit-controls.js"></script>
+  <script src="../src/ui/home/modules/04-views-and-privacy.js"></script>
+  <script src="../src/ui/home/modules/04a-handoff-viewer.js"></script>
+  <script src="../src/ui/home/modules/04b-handoff-prompt-file.js"></script>
+  <script src="../src/ui/home/modules/05-teach-controls.js"></script>
+  <script src="../src/ui/home/modules/06-startup.js"></script>
+  <script src="../src/relay/status-model.js"></script>
+  <script src="../src/relay/popup-view.js"></script>
+  <script src="../src/relay/mode-control.js"></script>
+</body>
+</html>

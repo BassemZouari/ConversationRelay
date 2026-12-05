@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conversation Relay — Privacy &amp; permissions</title>
+<style>
+:root{color-scheme:dark;font:16px/1.6 system-ui,Arial,sans-serif;background:#101723;color:#eaf0f8}
+body{max-width:760px;margin:0 auto;padding:28px 20px 55px;overflow-wrap:anywhere}
+h1{font-size:1.7rem;line-height:1.25}h2{font-size:1.17rem;margin:25px 0 8px}
+p{margin:9px 0 15px}a{color:#93c5fd;text-underline-offset:3px;overflow-wrap:anywhere}
+.subtle{color:#afbbca;font-size:.9rem}main{max-width:100%}
+[dir="rtl"] body{text-align:start}[dir="rtl"] a{unicode-bidi:isolate}
+@media(max-width:400px){body{padding:18px 14px 32px}h1{font-size:1.45rem}h2{font-size:1.07rem}}
+</style></head><body><main>
+<h1 data-privacy-key="title">Conversation Relay — Privacy &amp; permissions</h1>
+<p data-privacy-key="date" class="subtle">Last reviewed 22 October 2026 · In-extension privacy summary</p>
+<h2 data-privacy-key="accessTitle">What Conversation Relay can access</h2>
+<p data-privacy-key="access">Conversation Relay runs on chatgpt.com. It reads page content needed to identify replies, composer controls and conversation-length notices. HANDOFF prepares a message from conversation text currently present on the page; earlier messages unloaded by ChatGPT may be missing. HANDOFF is not a complete export or guaranteed summary.</p>
+<h2 data-privacy-key="permissionsTitle">Permissions and purposes</h2>
+<p data-privacy-key="permissions">Host access (chatgpt.com): inspect and interact with ChatGPT for enabled features. Storage: save settings, counters, transfers and optional HANDOFF/DEBUG backups locally. Alarms: check continuation and recovery conditions. Scripting: run page monitoring and HANDOFF code. clipboardWrite: copy HANDOFF/DEBUG when you request it; clipboardRead permission is not requested. Offscreen: use a temporary background document if a requested clipboard copy needs a fallback.</p>
+<h2 data-privacy-key="sendingTitle">When information is sent</h2>
+<p data-privacy-key="sending">Auto Continue may submit your configured continuation message to ChatGPT after a reply completes. An approved or enabled HANDOFF may submit prepared context to ChatGPT in a new conversation. Pause/Stop controls apply at supported stages. Review sensitive content before enabling automatic transfer.</p>
+<h2 data-privacy-key="storageTitle">Local data and retention</h2>
+<p data-privacy-key="storage">Chrome local extension storage may contain settings, counts, active transfers, HANDOFF prompts and copies, reviewed-transfer archives, latest saved DEBUG snapshot and a separately pinned DEBUG report. Some entries may include conversation text. No developer-operated telemetry or conversation-upload endpoint is included in this package. Reviewed-transfer archives can be pruned when size limits are reached. Active, failed, stopped and uncertain transfers are retained; new HANDOFF preparation is blocked if storage becomes too full. Chrome local storage is not guaranteed to be encrypted.</p>
+<p class="subtle"><strong data-privacy-key="contextTitle">HANDOFF context:</strong> <span data-privacy-key="context">Conversation Relay uses one context engine. While a conversation is monitored, bounded excerpts of visible source-DOM content can be saved locally and used for future HANDOFFs. Separate, default-off consent allows copies to be inherited by the next verified same-tab HANDOFF chat; excerpt provenance is retained. Previously saved local context is preserved on upgrade. Revoking carry stops future cross-chat copies, not copies already inherited. Clear saved context removes local excerpts for the current chat, but Conversation Relay may collect fresh excerpts while monitoring continues. Delete saved copies removes currently stored excerpts and linkage as described above; active monitoring can subsequently collect new excerpts, and deletion cannot retract text already sent to ChatGPT.</span></p>
+<h2 data-privacy-key="deleteTitle">Deleting stored copies</h2>
+<p data-privacy-key="delete">About → Delete saved copies removes saved manual HANDOFF copies, DEBUG snapshots, pinned DEBUG reports, reviewed archives and text from confirmed completed transfers. Unfinished, failed, stopped and uncertain transfers retain prompts for safe recovery and to avoid duplicate sending. Deletion cannot retract messages sent to ChatGPT or previously downloaded files. Uninstalling the extension removes its extension storage; export anything you need first.</p>
+<h2 data-privacy-key="limitsTitle">Limits and control</h2>
+<p data-privacy-key="limits">Auto Continue is configured per tab. Conversation Relay cannot recover messages that ChatGPT has removed from the page. Do not use confidential organizational information without authorization. No review or promotion is required.</p>
+<h2 data-privacy-key="clipboardTitle">Clipboard verification</h2>
+<p data-privacy-key="clipboard">Copy report and Restore copied DEBUG attempt to write plain text to the clipboard on your explicit click; an offscreen fallback may be used. Conversation Relay does not request clipboardRead permission or monitor unrelated clipboard contents. It cannot determine whether Windows Win+V saved the item.</p>
+</main><script src="../src/shared/privacy/locale.js"></script></body></html>

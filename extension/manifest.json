@@ -1,0 +1,74 @@
+{
+  "action": {
+    "default_icon": {
+      "128": "assets/images/icons/app/icon128.png",
+      "16": "assets/images/icons/app/icon16.png",
+      "32": "assets/images/icons/app/icon32.png",
+      "48": "assets/images/icons/app/icon48.png"
+    },
+    "default_popup": "pages/home.html"
+  },
+  "background": {
+    "service_worker": "src/engine/index.js"
+  },
+  "content_scripts": [
+    {
+      "css": [
+        "src/content/notice-controls.css"
+      ],
+      "js": [
+        "src/smartcontinue/routes.js",
+        "src/shared/i18n/runtime.js",
+        "src/shared/i18n/usage-audit.js",
+        "src/shared/chatgpt-ui/labels.js",
+        "src/content/label-teacher.js",
+        "src/shared/graphic-tooltips.js",
+        "src/content/notice-controls.js",
+        "src/content/modules/00-badge-blocker.js",
+        "src/content/modules/00a-badge-composer.js",
+        "src/content/status-badge.js",
+        "src/content/night-trace.js",
+        "src/shared/handoff/handoff-editor-sections.js",
+        "src/content/handoff-archive-ui.js",
+        "src/content/handoff-shadow-i18n.js",
+        "src/content/debug-page-copy.js"
+      ],
+      "matches": [
+        "https://chatgpt.com/*"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "default_locale": "en",
+  "description": "Conversation-scoped automatic continuation tools for ChatGPT.",
+  "host_permissions": [
+    "https://chatgpt.com/*"
+  ],
+  "icons": {
+    "128": "assets/images/icons/app/icon128.png",
+    "16": "assets/images/icons/app/icon16.png",
+    "32": "assets/images/icons/app/icon32.png",
+    "48": "assets/images/icons/app/icon48.png"
+  },
+  "manifest_version": 3,
+  "name": "Conversation Relay",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "alarms",
+    "scripting",
+    "clipboardWrite",
+    "offscreen"
+  ],
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "https://chatgpt.com/*"
+      ],
+      "resources": [
+        "assets/images/icons/app/icon32.png"
+      ]
+    }
+  ],
+  "short_name": "Relay"
+}

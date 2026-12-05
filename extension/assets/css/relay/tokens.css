@@ -1,0 +1,62 @@
+/* Conversation Relay design tokens. See DESIGN.md for rationale and contrast checks. */
+:root {
+  color-scheme: light dark;
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --text-xs: 11px; --text-sm: 12px; --text-md: 13px; --text-lg: 15px; --text-xl: 18px;
+  --leading: 1.4;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
+  --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px;
+  --popup-width: 360px;
+  --duration-fast: 120ms; --duration: 180ms;
+
+  /* Light */
+  --bg: #f4f4f1;
+  --surface: #ffffff;
+  --surface-sunken: #ecece8;
+  --border: #dcdcd6;
+  --border-strong: #83868c;
+  --ink: #18191b;
+  --ink-muted: #55585e;
+  --ink-faint: #65686f;
+  --accent: #2c4fd0;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6ebfb;
+  --accent-strong: #1e3aa6;
+  --attention: #8a4b00;
+  --attention-soft: #fdf0db;
+  --attention-line: #e6b05f;
+  --critical: #a8202a;
+  --critical-soft: #fbe5e5;
+  --critical-line: #e39a9e;
+  --success: #1c7a45;
+  --neutral-dot: #8c8f96;
+  --focus: #2c4fd0;
+  --shadow: 0 1px 2px rgb(20 22 26 / 6%), 0 4px 16px rgb(20 22 26 / 6%);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111214;
+    --surface: #1a1c1f;
+    --surface-sunken: #141518;
+    --border: #2d3035;
+    --border-strong: #6b7078;
+    --ink: #ecedef;
+    --ink-muted: #a9adb4;
+    --ink-faint: #8f939b;
+    --accent: #8aa3ff;
+    --accent-ink: #0d1430;
+    --accent-soft: #1d2647;
+    --accent-strong: #b3c3ff;
+    --attention: #f3b85d;
+    --attention-soft: #33260f;
+    --attention-line: #7a5718;
+    --critical: #ff9a93;
+    --critical-soft: #3a1719;
+    --critical-line: #7d3236;
+    --success: #6fd49a;
+    --neutral-dot: #7c8088;
+    --focus: #8aa3ff;
+    --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 16px rgb(0 0 0 / 30%);
+  }
+}

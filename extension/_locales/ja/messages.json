@@ -1,0 +1,11 @@
+{
+   "extensionDescription": {
+      "message": "ChatGPTの回答後、設定した継続メッセージを有効化したタブで自動送信。長い会話は参照可能な内容を要約して新しいチャットへ引き継ぐ無料Chrome拡張。"
+   },
+   "extensionName": {
+      "message": "Conversation Relay - ChatGPT 自動続行"
+   },
+   "popupInitFailed": {
+      "message": "Conversation Relay を初期化できませんでした。ポップアップを開き直すか、拡張機能を再読み込みしてください。"
+   }
+}

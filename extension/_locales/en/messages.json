@@ -1,0 +1,11 @@
+{
+   "extensionDescription": {
+      "message": "After ChatGPT replies, send your continuation only in enabled tabs. HANDOFF summarizes accessible chat content for a new chat."
+   },
+   "extensionName": {
+      "message": "Conversation Relay"
+   },
+   "popupInitFailed": {
+      "message": "Conversation Relay could not initialize. Reopen the popup or reload the extension."
+   }
+}

@@ -1,0 +1,11 @@
+{
+   "extensionDescription": {
+      "message": "ChatGPT yanıtından sonra devam metnini yalnızca etkinleştirdiğin sekmelerde gönderir. HANDOFF erişilebilir içeriği özetler."
+   },
+   "extensionName": {
+      "message": "Conversation Relay"
+   },
+   "popupInitFailed": {
+      "message": "Conversation Relay başlatılamadı. Açılır pencereyi yeniden açın veya uzantıyı yeniden yükleyin."
+   }
+}

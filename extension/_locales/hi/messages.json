@@ -1,0 +1,11 @@
+{
+   "extensionDescription": {
+      "message": "ChatGPT के जवाब के बाद, चुना हुआ अगला संदेश केवल सक्षम टैब में भेजें। HANDOFF नई चैट के लिए उपलब्ध चैट सामग्री का सारांश बनाता है।"
+   },
+   "extensionName": {
+      "message": "Conversation Relay - ChatGPT में स्वतः जारी रखें"
+   },
+   "popupInitFailed": {
+      "message": "Conversation Relay प्रारंभ नहीं हो सका। पॉप-अप दोबारा खोलें या एक्सटेंशन को फिर से लोड करें।"
+   }
+}

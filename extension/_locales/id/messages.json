@@ -1,0 +1,11 @@
+{
+   "extensionDescription": {
+      "message": "Setelah balasan ChatGPT, kirim teks lanjutan hanya di tab yang diaktifkan. HANDOFF merangkum konten chat yang tersedia."
+   },
+   "extensionName": {
+      "message": "Conversation Relay"
+   },
+   "popupInitFailed": {
+      "message": "Conversation Relay tidak dapat dimulai. Buka kembali popup atau muat ulang ekstensi."
+   }
+}

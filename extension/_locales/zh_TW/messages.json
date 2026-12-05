@@ -1,0 +1,11 @@
+{
+   "extensionDescription": {
+      "message": "ChatGPT 回覆後，僅在使用者已啟用的分頁傳送指定的繼續訊息。HANDOFF 可將可取得的對話內容整理後帶入新對話。"
+   },
+   "extensionName": {
+      "message": "Conversation Relay - ChatGPT 自動繼續"
+   },
+   "popupInitFailed": {
+      "message": "Conversation Relay 無法初始化。請重新開啟擴充功能視窗，或重新載入擴充功能。"
+   }
+}
