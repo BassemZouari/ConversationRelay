@@ -3,7 +3,7 @@
       "message": "หลัง ChatGPT ตอบเสร็จ จะส่งข้อความต่อเนื่องที่ตั้งไว้เฉพาะแท็บที่เปิดใช้ HANDOFF เตรียมบริบทที่เข้าถึงได้สำหรับแชตใหม่"
    },
    "extensionName": {
-      "message": "Conversation Relay — ดำเนินการต่ออัตโนมัติใน ChatGPT"
+      "message": "Conversation Relay"
    },
    "popupInitFailed": {
       "message": "ไม่สามารถเริ่มต้น Conversation Relay ได้ โปรดเปิดหน้าต่างส่วนขยายอีกครั้งหรือโหลดส่วนขยายใหม่"

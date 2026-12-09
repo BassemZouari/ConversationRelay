@@ -30,7 +30,7 @@ async function cs3ParkExactPriorHandoffDraft(h,reply){
     reply.staleDraftLength>18000||typeof reply.staleDraftText!=='string'||
     reply.staleDraftText.length!==reply.staleDraftLength)return null;
  // v2.4.17.2: a verified AUTOMATIC platform-limit transfer may displace ONLY a
- // recognizable ChatSequel-generated HANDOFF draft (see
+ // recognizable Conversation Relay-generated HANDOFF draft (see
  // cs3ParkAutomaticGeneratedHandoffDraft: durable park first, exact raw-byte
  // recheck, live session, no Send witness). Any other draft still blocks.
  const manualSource=h?.source==='manual-user-request'&&h.manualConsentVersion===1;
@@ -330,7 +330,7 @@ async function cs3ParkExactPriorHandoffDraft(h,reply){
  // ChatGPT-hydrated unsent HANDOFF draft whose historical transfer record was
  // pruned or lost across updates. The prior record is not a prerequisite for
  // replacing text which the user *separately approved* at initiation, provided
- // its current visible bytes prove this is a ChatSequel HANDOFF from EXACTLY
+ // its current visible bytes prove this is a Conversation Relay HANDOFF from EXACTLY
  // the same source conversation. No background, cross-conversation or ordinary
  // user-authored text is eligible. The full stale editor text is durably
  // parked and revalidated by the content script before a single replacement.

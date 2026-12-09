@@ -290,7 +290,7 @@ async function showBlockedHandoff(){
   guide.hidden=!(submitted||r.closedStoppedReviewable);
   guide.textContent=r.closedStoppedReviewable?
    uiText('The earlier tab is closed. Check the saved backup and any destination chat. If you cannot confirm the prior transfer was NOT sent, do not restart. Review the checkbox, then choose Restart HANDOFF.'):!submitted?'':blocker.canOpenPreviousTab?
-   uiText('What to do: 1. Open the previous HANDOFF tab and inspect whether the message was sent. If it was, continue there. 2. Only if you confirmed it was NOT sent, preserve any valuable drafts and close that previous tab. 3. Return to the original conversation, reopen ChatSequel, check the review confirmation and use Restart HANDOFF. If uncertain, do not restart.'):
+   uiText('What to do: 1. Open the previous HANDOFF tab and inspect whether the message was sent. If it was, continue there. 2. Only if you confirmed it was NOT sent, preserve any valuable drafts and close that previous tab. 3. Return to the original conversation, reopen Conversation Relay, check the review confirmation and use Restart HANDOFF. If uncertain, do not restart.'):
    (r.reviewable?
     uiText('Previous tab is closed. Only if you verified the HANDOFF was not sent, check the confirmation and select Restart HANDOFF.'):
     uiText('Safe restart is not currently available. Download the backup and verify delivery before any further action.'));
@@ -410,7 +410,7 @@ el('handoffBlockedBackup').onclick=async()=>{
  if(!r?.ok)return feedback(uiFormat('Backup not available: {reason}',{reason:r?.error||''}));
  const blob=new Blob([r.prompt],{type:'text/plain;charset=utf-8'});
  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;
- a.download='ChatSequel-previous-HANDOFF-'+String(r.preparedAt||Date.now())+'.txt';
+ a.download='Conversation-Relay-previous-HANDOFF-'+String(r.preparedAt||Date.now())+'.txt';
  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
  feedback(uiText('Previous HANDOFF backup downloaded.'));
 };
@@ -516,7 +516,7 @@ el('handoffDownloadDisplaced').onclick=()=>{
  if(!displacedDraftCache?.prompt)return;
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([displacedDraftCache.prompt],{type:'text/plain;charset=utf-8'}));
- a.download='ChatSequel-displaced-draft-'+displacedDraftCache.savedAt+'.txt';
+ a.download='Conversation-Relay-displaced-draft-'+displacedDraftCache.savedAt+'.txt';
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 el('handoffRestartFailed').onclick=async()=>{
@@ -535,7 +535,7 @@ el('handoffRestartFailed').onclick=async()=>{
   'source-composer-unavailable':'The ChatGPT composer could not be verified.',
   'source-composer-form-unavailable':'The ChatGPT composer could not be verified.',
   'generation-active':'ChatGPT is still generating a response.',
-  'enable-source-tab-first':'Enable ChatSequel on this tab and resume it before restarting.',
+  'enable-source-tab-first':'Enable Conversation Relay on this tab and resume it before restarting.',
   'source-tab-safety-stop-active':'A Stop is still active on this tab. Press Enable / Resume on this tab first, then restart.',
   'popup-page-identity-unavailable':'The ChatGPT page could not be reached. Reload the tab and try again.',
   'restart-live-source-and-saved-context-unavailable':'The conversation text could not be read from this tab yet. Wait a few seconds and try again.',
@@ -559,7 +559,7 @@ el('handoffRestartFailed').onclick=async()=>{
   preflight.restartableFailedSameTab===true||preflight.restartableStoppedAutomaticSameTab===true);
  if(!confirm(proven?
   uiText('Restart HANDOFF from the original conversation in this tab? The context will be rebuilt from this tab (old backup preserved), then wait 30 seconds before opening a new chat and 15 seconds before sending. Existing drafts are never overwritten.'):
-  uiText('Restart HANDOFF from the original conversation in this tab? ChatSequel cannot prove that the previous transfer was NOT sent; if it was, a second new chat will be created. The context will be rebuilt from this tab (old backup preserved), then wait 30 seconds before opening a new chat and 15 seconds before sending. Existing drafts are never overwritten.')))return;
+  uiText('Restart HANDOFF from the original conversation in this tab? Conversation Relay cannot prove that the previous transfer was NOT sent; if it was, a second new chat will be created. The context will be rebuilt from this tab (old backup preserved), then wait 30 seconds before opening a new chat and 15 seconds before sending. Existing drafts are never overwritten.')))return;
  const button=el('handoffRestartFailed');button.disabled=true;
  try{
   let r=null;
@@ -604,7 +604,7 @@ el('handoffDownloadSaved').onclick=async()=>{
  const saved=savedHandoffCache||await savedHandoff();if(!saved?.prompt)return feedback('No saved HANDOFF available');
  try{const blob=new Blob([saved.prompt],{type:'text/plain;charset=utf-8'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;
-  a.download='ChatSequel-HANDOFF-'+new Date(saved.savedAt).toISOString().replace(/[:.]/g,'-')+'.txt';
+  a.download='Conversation-Relay-HANDOFF-'+new Date(saved.savedAt).toISOString().replace(/[:.]/g,'-')+'.txt';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
   feedback('Saved HANDOFF downloaded as TXT.');
  }catch(e){feedback(uiFormat('HANDOFF download failed: {reason}',{reason:String(e)}))}
@@ -698,9 +698,9 @@ el('handoffManual').onclick=async()=>{
   const message=isStoppedBeforeNavigation?
    'The previous HANDOFF stopped before a confirmed new-chat navigation or Send. Start a NEW, separately authorized HANDOFF from this original conversation, with the normal 30-second and 15-second countdowns? The prior backup will be preserved.':
    isSafeRestart?
-   'The previous HANDOFF failed during draft preparation, before any recorded Send. Start a fresh HANDOFF from this original conversation? The previous backup will be preserved and the current composer checked. If a verified, previously unsent ChatSequel HANDOFF draft remains in the new chat, I authorize backing up its exact text and replacing it with this HANDOFF. Unrelated or changed drafts must NOT be replaced. The normal 30-second and 15-second review periods will apply.':
+   'The previous HANDOFF failed during draft preparation, before any recorded Send. Start a fresh HANDOFF from this original conversation? The previous backup will be preserved and the current composer checked. If a verified, previously unsent Conversation Relay HANDOFF draft remains in the new chat, I authorize backing up its exact text and replacing it with this HANDOFF. Unrelated or changed drafts must NOT be replaced. The normal 30-second and 15-second review periods will apply.':
    'HANDOFF NOW starts a 30-second countdown before opening a new ChatGPT chat in THIS tab. The HANDOFF draft then waits another 15 seconds before sending. The original chat remains accessible in History. Continue?';
-  const staleDraftConsent='If ChatGPT restores an OLDER unsent ChatSequel HANDOFF draft in the new composer (even from a DIFFERENT conversation), I explicitly approve saving its COMPLETE text as a recoverable Saved HANDOFF backup and replacing that exact unchanged draft with this new HANDOFF. Ordinary user drafts, existing attachments, missing source proof and unverified Send attempts remain blocked.';
+  const staleDraftConsent='If ChatGPT restores an OLDER unsent Conversation Relay HANDOFF draft in the new composer (even from a DIFFERENT conversation), I explicitly approve saving its COMPLETE text as a recoverable Saved HANDOFF backup and replacing that exact unchanged draft with this new HANDOFF. Ordinary user drafts, existing attachments, missing source proof and unverified Send attempts remain blocked.';
   if(!confirm(uiText(message)+'\n\n'+uiText(staleDraftConsent)+draftWarning+warning))return;
   const r=await request('CS3_HANDOFF_MANUAL_START',{allowTextDraft:preflight.draftPresent===true,
    sourceDraftFingerprint:preflight.draftFingerprint||null,

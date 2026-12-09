@@ -91,7 +91,7 @@
   const text = document.createElement('textarea');
   text.value = value;
   text.readOnly = true;
-  text.setAttribute('aria-label',window.CS3_I18N?.t('ChatSequel ephemeral clipboard copy')||'ChatSequel ephemeral clipboard copy');
+  text.setAttribute('aria-label',window.CS3_I18N?.t('Conversation Relay ephemeral clipboard copy')||'Conversation Relay ephemeral clipboard copy');
   root.appendChild(text);
   let copyEvent = false;
   function onCopy(event) {
@@ -217,10 +217,10 @@
   `;
   const backdrop=document.createElement('div');backdrop.className='backdrop';backdrop.classList?.add?.('cs3-entering');
   const panel=document.createElement('section');panel.className=isHandoff?'panel handoff':'panel';panel.setAttribute('role','dialog');
-  panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',isHandoff?'ChatSequel HANDOFF':'ChatSequel DEBUG');panel.dir=['he','ar','fa'].includes(window.CS3_I18N?.language)?'rtl':'ltr';
+  panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',isHandoff?'Conversation Relay HANDOFF':'Conversation Relay DEBUG');panel.dir=['he','ar','fa'].includes(window.CS3_I18N?.language)?'rtl':'ltr';
   const header=document.createElement('header');
   const heading=document.createElement('div');
-  const name=document.createElement('strong');name.textContent=isHandoff?'ChatSequel · Edit HANDOFF':'ChatSequel · DEBUG';
+  const name=document.createElement('strong');name.textContent=isHandoff?'Conversation Relay · Edit HANDOFF':'Conversation Relay · DEBUG';
   const version=document.createElement('small');version.textContent='v'+chrome.runtime.getManifest().version;
   heading.append(name,version);
   const close=document.createElement('button');close.type='button';close.className='close';
@@ -238,7 +238,7 @@
    if(!handoffSizeNote)return;
    const used=workingValue.length,limit=18000,remaining=Math.max(0,limit-used);
    right.textContent=formatText('HANDOFF size: {used} / {limit} characters',{used:used.toLocaleString(),limit:limit.toLocaleString()});
-   handoffSizeNote.textContent=formatText('{used} characters are included in the current HANDOFF preview. {remaining} characters remain before ChatSequel’s {limit}-character limit for the SHORT BRIEF (not a ChatGPT limit). The observed-context archive, if available, is attached separately. Neither number proves the full chat history was captured.',{used:used.toLocaleString(),remaining:remaining.toLocaleString(),limit:limit.toLocaleString()});
+   handoffSizeNote.textContent=formatText('{used} characters are included in the current HANDOFF preview. {remaining} characters remain before Conversation Relay’s {limit}-character limit for the SHORT BRIEF (not a ChatGPT limit). The observed-context archive, if available, is attached separately. Neither number proves the full chat history was captured.',{used:used.toLocaleString(),remaining:remaining.toLocaleString(),limit:limit.toLocaleString()});
   };
   renderHandoffSize();
   const report=document.createElement('pre');report.tabIndex=0;report.textContent=workingValue;
@@ -308,7 +308,7 @@
    const head=document.createElement('h3');head.textContent='HANDOFF sections · uncheck to remove';
    const intro=document.createElement('p');
    const history=editor.history||{};
-   intro.textContent=formatText('Local excerpts available: {local} · inherited from earlier verified chats: {inherited} · earlier source conversations: {conversations}. Only captured evidence can be included, up to 18,000 characters. Missing older messages cannot be recovered automatically. If HANDOFF was counting down, Edit paused it: use Resume in ChatSequel after saving.',{local:history.archivedExcerpts||0,inherited:history.inheritedExcerpts||0,conversations:Math.max(0,(history.distinctSourceConversations||[]).filter(x=>x!==editor.conversation).length)});
+   intro.textContent=formatText('Local excerpts available: {local} · inherited from earlier verified chats: {inherited} · earlier source conversations: {conversations}. Only captured evidence can be included, up to 18,000 characters. Missing older messages cannot be recovered automatically. If HANDOFF was counting down, Edit paused it: use Resume in Conversation Relay after saving.',{local:history.archivedExcerpts||0,inherited:history.inheritedExcerpts||0,conversations:Math.max(0,(history.distinctSourceConversations||[]).filter(x=>x!==editor.conversation).length)});
    let clearedAllPolicies=false;
    const reset=document.createElement('button');reset.type='button';reset.className='keepAll';reset.textContent='Restore all sections (clear saved exclusions)';
    list.append(head,intro);
@@ -318,7 +318,7 @@
     audit.textContent=formatText('INTEGRITY · observed user messages: {user} · observed assistant messages: {assistant} · not in brief: {missing} · shortened/uncertain: {uncertain} · cumulative observed entries: {entries} (User {chainuser}, Assistant {chainassistant}) · linked source chats: {chats} · archive parts: {parts} · source archive: {source}. This does NOT verify the full conversation or delivery.',{user:c.observedUserMessages,assistant:c.observedAssistantMessages,missing:c.missingFromBrief,uncertain:c.partialQuotes+c.sourceMayBeTruncated,entries:history.integrity.chainArchive?.observedRecords??translate('not available'),chainuser:history.integrity.chainArchive?.observedUserMessages??'?',chainassistant:history.integrity.chainArchive?.observedAssistantMessages??'?',chats:history.integrity.chainArchive?.sourceConversations??translate('unknown'),parts:history.integrity.chainArchive?.parts??translate('unknown'),source:history.archiveName?formatText('prepared locally ({bytes} bytes)',{bytes:history.archiveBytes}):translate('unavailable')});
     const dl=document.createElement('button');dl.type='button';dl.className='keepAll';dl.textContent='Download integrity report (JSON)';
     dl.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(history.integrity,null,2)],{type:'application/json'}));
-     const a=document.createElement('a');a.href=url;a.download='ChatSequel-integrity.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)};
+     const a=document.createElement('a');a.href=url;a.download='Conversation-Relay-integrity.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)};
     list.append(audit,dl);
    }
    if(typeof globalThis.__CS3_RENDER_ARCHIVE_VIEW==='function')
@@ -721,7 +721,7 @@
   });
   download.addEventListener('click',()=>{
    const suffix=new Date().toISOString().replace(/[:.]/g,'-');
-   const file=isHandoff?'ChatSequel-HANDOFF-'+suffix+'.txt':'ChatSequel-DEBUG-'+suffix+'.json';
+   const file=isHandoff?'Conversation-Relay-HANDOFF-'+suffix+'.txt':'Conversation-Relay-DEBUG-'+suffix+'.json';
    const url=URL.createObjectURL(new Blob([workingValue],{type:isHandoff?'text/plain;charset=utf-8':'application/json;charset=utf-8'}));
    const a=document.createElement('a');a.href=url;a.download=file;root.append(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(url),8000);

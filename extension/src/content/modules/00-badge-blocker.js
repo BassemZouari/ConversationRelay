@@ -51,7 +51,7 @@
     // This is the EXACT text we inserted for this claimed reply, not a
     // user-authored draft. The worker remains the only Send authority.
     return {reason:'extension-continuation',caption:paused?
-     'PAUSED — ChatSequel continuation ready; press Resume':
+     'PAUSED — Conversation Relay continuation ready; press Resume':
      p.phase==='clicked'?
       (window.__CS3_OWNED_CONTINUATION_DRAFT?.phase==='not-clicked'||window.__CS3_OWNED_CONTINUATION_DRAFT?.phase==='click-threw'?
        'Send not performed — continuation remains in the prompt':
@@ -61,7 +61,7 @@
        'Send click attempted — waiting for ChatGPT confirmation':
        'Send authorized — delivery not confirmed'):
      p.claimedAt?'Preparing continuation — not yet submitted':
-     'ChatSequel prepared the continuation — send not confirmed',paused,canResume:paused,canPause:!paused};
+     'Conversation Relay prepared the continuation — send not confirmed',paused,canResume:paused,canPause:!paused};
    }
    // After browser/extension reload, an insertion marker from an older
    // isolated world cannot be trusted or recovered. If the worker still

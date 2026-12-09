@@ -1,10 +1,16 @@
 # Conversation Relay changelog
 
-## 0.2.0-dev.8 (proposed public development preview)
+## 0.2.0
 
-- Prepare a separate keyless distribution with updated branding and proposed MIT license.
-- Incorporate the dev.6 Timing binding and Smart reliability changes and dev.7 Smart phrasing and renderer label-cache optimization.
-- Omit unused legacy assets and backup source from this distribution.
+The first stable release. It includes the 0.2.0-dev.6, 0.2.0-dev.7 and 0.2.0-dev.8 development snapshots.
+
+- Timing counts a measured reply only after a continuation that Relay confirmed in the same conversation and browser page, including when ChatGPT unloads earlier turns. Time that was not observed no longer counts toward the measured duration.
+- Smart recognizes more ways of stating a concrete next step, including reported progress with a named next milestone. It asks for stronger evidence when your message was a question or contained examples, and it pauses on mixed or withdrawn plans, ambiguous content, approval requests and stated operational limits.
+- Long conversations use less page time: Relay caches its label lists and avoids repeated layout reads.
+- **Delete saved copies** under About also erases the full-text message archive that Relay keeps for HANDOFF, and the remaining prompts, quoted excerpts and attachments of completed transfers. Before, these stayed until **Clear saved excerpts** in each chat or automatic cleanup. The button is now available whenever any of this text is saved, and a capture running at the same time can no longer write text back.
+- The interface, translations, Teach menu, dialogs, downloaded file names and HANDOFF attachments use the Conversation Relay name. HANDOFF briefs keep their earlier header so that transfers in progress remain recognized.
+- Published under the MIT License, with a privacy statement in the repository.
+- Removed unused images, promotion text and a stray backup file from the package.
 
 ## 0.2.0-dev.4
 

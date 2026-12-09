@@ -6,11 +6,11 @@ Conversation Relay is a Chromium extension for automatically continuing ChatGPT 
 - **Smart:** evaluate observed reply text locally with rules for progress, completion, blockers and requests for human action.
 - **Timing:** continue according to the observed generation duration, pausing when required evidence is unavailable or ambiguous.
 - Pause, resume, stop, continuation limits, duplicate-send protection and uncertain-delivery recovery.
-- Optional HANDOFF and diagnostic controls for supported conversations.
+- Optional HANDOFF to a new chat when a conversation reaches ChatGPT's length limit, and diagnostic reports.
 
 ## At a glance
 
-**Development preview** · Chromium · JavaScript · MIT
+**Version 0.2.0** · Chromium (Manifest V3) · JavaScript · MIT
 
 Conversation Relay is designed for explicitly started, bounded continuation sessions. It does not decide the substance of the next task or guarantee that a conversation will complete successfully.
 
@@ -37,28 +37,44 @@ flowchart TD
     G -->|Uncertain| S
 ~~~
 
-This conceptual diagram omits mode-specific recognition, recovery and diagnostic details. Read the usage and privacy notes before enabling a session. The source preview is not a browser-store release.
+This conceptual diagram omits mode-specific recognition, recovery and diagnostic details. Read the usage and privacy notes before enabling a session.
 
-[Changelog](extension/CHANGELOG.md) | [License](LICENSE)
+[Changelog](extension/CHANGELOG.md) · [Privacy](PRIVACY.md) · [License](LICENSE)
 
-## Install from source
+## Install
 
-This development preview is not a browser-store release. Requires Git and Python 3.12 or later. From a committed checkout, run:
+Conversation Relay is distributed on GitHub, not through a browser extension store. It works in Chromium-based desktop browsers such as Chrome and Edge.
+
+1. Download `conversation-relay-0.2.0-managed.zip` and `SHA256SUMS.txt` from the [latest release](https://github.com/bassemzouari/ConversationRelay/releases/latest).
+2. Check the download. In PowerShell, run `Get-FileHash conversation-relay-0.2.0-managed.zip -Algorithm SHA256` and compare the hash with `SHA256SUMS.txt`. On Linux, run `sha256sum -c SHA256SUMS.txt`; on macOS, `shasum -a 256 -c SHA256SUMS.txt`.
+3. Extract the ZIP into a folder that you will keep.
+4. Open the browser's extensions page (`chrome://extensions` or `edge://extensions`), turn on **Developer mode**, choose **Load unpacked** and select the extracted folder.
+
+The browser does not update an unpacked extension. To update, replace the contents of the same folder with the new release and press **Reload** on the extensions page. Keep the folder path unchanged: the browser derives the extension's identity, and with it the saved settings, from that path.
+
+## Build from source
+
+Requires Git and Python 3.12 or later. From a committed checkout, run:
 
     python -I tools/package.py --target managed
 
-Extract the generated ZIP or use the generated extension directory under dist/0.2.0-dev.8/managed/extension. In a separate Chromium browser profile, open the extensions page, enable Developer mode, select Load unpacked and select that directory. The source manifest is a packaging template, not an installable manifest. The managed package is keyless; browser-assigned unpacked identities may vary.
+The package is written to `dist/<version>/managed/`: an `extension` directory to load unpacked, a ZIP and a `BUILD.json` receipt. The build is deterministic. Building the release commit reproduces the published ZIP byte for byte, and the receipt's `artifactSha256` and per-file hashes match the release's `BUILD.json`. The source `extension/manifest.json` is a packaging template; load the packaged directory, not the source directory.
 
 ## Usage and limitations
 
-Open a supported signed-in ChatGPT conversation. Open the extension popup, select the desired mode, message, delay and limit, and explicitly start. Use only one automatic continuation engine in a conversation. Review uncertain delivery before acknowledging it.
+Open a saved, signed-in ChatGPT conversation (`chatgpt.com/c/…`, or one inside a project), open the extension popup, choose the mode, message, delay and maximum, and start Relay explicitly. Pause or stop it whenever you want to intervene. If Relay reports an uncertain delivery, check the conversation before acknowledging it.
 
-Smart is rule-based, not an independent AI model. The extension relies on supported ChatGPT DOM structures and may stop working after site changes. Use conservative limits and do not leave consequential actions unattended.
+- Smart is rule-based, not an AI model. It errs toward pausing.
+- Relay depends on ChatGPT's page structure and may stop recognizing replies after site changes.
+- Chats without a saved conversation, such as logged-out chats, are not continued.
+- Run only one automatic continuation extension in a conversation.
+- Some newer interface labels are available in English only. HANDOFF briefs begin with a legacy compatibility header.
+- Use conservative limits, and do not leave consequential actions unattended.
 
 ## Privacy and permissions
 
-The extension reads supported conversation content and can submit your configured continuation message to ChatGPT. Optional HANDOFF and diagnostics can retain conversation excerpts locally or send approved context to ChatGPT. The package includes an in-extension privacy and permissions page. Local browser storage is not guaranteed to be encrypted.
+Relay runs in your browser and has no server, account or telemetry. It reads ChatGPT pages, submits your continuation message, and for HANDOFF can submit prepared context to a new ChatGPT chat. Its records stay in local extension storage, which is not guaranteed to be encrypted. See [PRIVACY.md](PRIVACY.md) for details and the purpose of each permission.
 
 ## License
 
-MIT. See LICENSE.
+MIT. See [LICENSE](LICENSE).

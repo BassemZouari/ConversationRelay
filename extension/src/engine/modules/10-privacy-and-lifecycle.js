@@ -6,7 +6,20 @@ const PRIVACY_PARKED_HANDOFF='cs3:parked-prior-handoff-drafts-v1';
 const PRIVACY_DISPLACED_DRAFTS='cs3:displaced-target-drafts-v1';
 const PRIVACY_SAVED_DEBUG='cs3:debugSavedCopy';
 const PRIVACY_PINNED_DEBUG='cs3:debugPinnedCopy';
-const PRIVACY_CONTENT_FIELDS=['prompt','previousPromptBackup'];
+const PRIVACY_CONTENT_FIELDS=['prompt','editorBasePrompt','previousPromptBackup'];
+const PRIVACY_FILE_FIELDS=['handoffPromptFile','handoffEvidenceFile','handoffEvidenceFiles','attachmentFiles'];
+// An attachment whose text is still stored (cs3SlimHandoffFile keeps only its name, size and hash).
+function privacyHasFileBody(h){
+ return PRIVACY_FILE_FIELDS.some(k=>(Array.isArray(h[k])?h[k]:[h[k]]).some(f=>
+  !!f&&typeof f==='object'&&(typeof f.base64==='string'||typeof f.text==='string')));
+}
+// The integrity report quotes the start of each observed user message.
+function privacyHasIntegrityExcerpts(h){
+ return Array.isArray(h?.integrity?.items)&&h.integrity.items.some(x=>typeof x?.excerpt==='string'&&x.excerpt.length);
+}
+function privacyHasContent(h){
+ return PRIVACY_CONTENT_FIELDS.some(k=>typeof h[k]==='string'&&h[k].length)||privacyHasFileBody(h)||privacyHasIntegrityExcerpts(h);
+}
 function isPrivacyPopup(sender){
  return !sender?.tab && sender?.url===chrome.runtime.getURL('pages/home.html');
 }
@@ -20,7 +33,7 @@ async function privacyDataSummary(){
  }
  let completed=0,protectedRecords=0;
  for(const h of unique.values()){
-  if(!PRIVACY_CONTENT_FIELDS.some(k=>typeof h[k]==='string'&&h[k].length))continue;
+  if(!privacyHasContent(h))continue;
   if(h.phase==='submitted'&&!!h.sentAt)completed++;
   else protectedRecords++;
  }
@@ -33,12 +46,22 @@ async function privacyDataSummary(){
   completedTransferCopies:completed,
   protectedTransferCopies:protectedRecords,
   betaContextRecords:Object.keys(await chrome.storage.local.get(null)).filter(k=>k.startsWith(CS3_BETA_RECORD_PREFIX)).length,
+  chainArchiveConversations:typeof cs3ChainConversationCount==='function'?await cs3ChainConversationCount().catch(()=>null):0,
   storageBytes:typeof chrome.storage.local.getBytesInUse==='function'
    ?await chrome.storage.local.getBytesInUse(null).catch(()=>null):null,
   storageWarningBytes:9*1024*1024
  };
 }
-async function deleteSavedPrivacyCopies(){return serialized(async()=>{
+async function deleteSavedPrivacyCopies(){
+ // Refuse archive writes and new context captures, and let running captures
+ // finish, so that nothing writes saved text back after the deletion.
+ cs3ChainClearAllDepth++;
+ try{
+  await Promise.all([...cs3ContextCaptureInFlight.values()].map(p=>Promise.resolve(p).catch(()=>{})));
+  return await deleteSavedPrivacyCopiesNow();
+ }finally{cs3ChainClearAllDepth--;}
+}
+async function deleteSavedPrivacyCopiesNow(){return serialized(async()=>{
  const before=await privacyDataSummary();
  const data=await chrome.storage.local.get(HKEY),items=data[HKEY]||{};
  // Only verified submitted transfers are eligible for redaction. Keep every
@@ -51,6 +74,10 @@ async function deleteSavedPrivacyCopies(){return serialized(async()=>{
   for(const field of PRIVACY_CONTENT_FIELDS){
    if(typeof h[field]==='string'&&h[field].length){delete h[field];removed=true;}
   }
+  if(privacyHasFileBody(h)){Object.assign(h,cs3SlimHandoffRecord(h,Date.now()));removed=true;}
+  if(privacyHasIntegrityExcerpts(h)){
+   h.integrity={...h.integrity,items:h.integrity.items.map(({excerpt,...item})=>item)};removed=true;
+  }
   if(removed)redacted++;
  }
  // In-memory aliases can reference the same transfer; only serialize once.
@@ -59,6 +86,8 @@ async function deleteSavedPrivacyCopies(){return serialized(async()=>{
   k.startsWith(CS3_BETA_RECORD_PREFIX)||k.startsWith(CS3_BETA_PREF_PREFIX)||
   k.startsWith(CS3_BETA_CARRY_PREFIX)||k.startsWith(CS3_BETA_LINEAGE_PREFIX));
  await chrome.storage.local.remove([...betaSavedKeys,PRIVACY_SAVED_HANDOFF,PRIVACY_PARKED_HANDOFF,PRIVACY_DISPLACED_DRAFTS,PRIVACY_SAVED_DEBUG,PRIVACY_PINNED_DEBUG,HREVIEW_ARCHIVE,CS3_NIGHT_KEY,CS3_HANDOFF_SOURCE_DEBUG_KEY]);
+ // Full observed messages of every monitored conversation (IndexedDB).
+ if(typeof cs3ChainClearAll==='function')await cs3ChainClearAll();
  return {ok:true,before,after:await privacyDataSummary(),
   explanation:'Saved HANDOFF context evidence, saved manual copy, saved DEBUG copy, previous HANDOFF source diagnostics, archived transfers and completed HANDOFF prompt bodies erased. Active, stopped, failed or uncertain transfers retain their context for safe recovery and duplicate-send protection. Workflow status and counters were not reset.'};
 });}

@@ -10,7 +10,7 @@ async function ensureClipboardOffscreen(){
  if(!clipboardOffscreenCreation){
   clipboardOffscreenCreation=chrome.offscreen.createDocument({
    url:'pages/clipboard.html',reasons:['CLIPBOARD'],
-   justification:'Copy a user-selected ChatSequel DEBUG report as plain text after the popup copy failed.'
+   justification:'Copy a user-selected Conversation Relay DEBUG report as plain text after the popup copy failed.'
   }).finally(()=>{clipboardOffscreenCreation=null});
  }
  await clipboardOffscreenCreation;

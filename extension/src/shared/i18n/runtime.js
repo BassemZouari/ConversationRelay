@@ -1,4 +1,4 @@
-/* ChatSequel i18n runtime. Locale dictionaries load from one file per language. */
+/* Conversation Relay i18n runtime. Locale dictionaries load from one file per language. */
 (()=>{
 'use strict';
 const PACKS=window.__CS3_I18N_PACKS||(window.__CS3_I18N_PACKS=Object.create(null));

@@ -14,7 +14,7 @@
  window.__chatSequelV3=CONTENT_VERSION;
  const lifecycle={stopped:false,intervals:[],observer:null,onInput:null,onMessage:null,onPageCheck:null,bootCount:window.__chatSequelBootCount,startedAt:Date.now(),runtimeLostAt:0,runtimeLostReason:'',runtimeChecks:0};
  let countdownTickTimerId=null;
- const NOTICE_GAP_PX=3; // Keep composer-adjacent ChatSequel notices aligned to the same 3px gap.
+ const NOTICE_GAP_PX=3; // Keep composer-adjacent Conversation Relay notices aligned to the same 3px gap.
  const perfAudit={checkRuns:0,checkTotalMs:0,checkMaxMs:0,observerBatches:0,observerScheduled:0,observerExtensionOnly:0,uiTicks:0,historyCacheHits:0,historyCacheMisses:0};
  function stopInvalidatedContext(reason='runtime-unavailable'){
   if(lifecycle.stopped)return;
@@ -753,12 +753,12 @@
   }
  }
  // Catch any exceptional asynchronous callback failure at its own boundary.
- // Do not suppress unrelated page errors or hide real ChatSequel failures.
+ // Do not suppress unrelated page errors or hide real Conversation Relay failures.
  const runSafely=fn=>{if(!runtimeAlive())return;try{Promise.resolve(fn()).catch(e=>{
   if(isInvalidContextError(e))stopInvalidatedContext();
   else if(!lifecycle.stopped)state.lastError='callback: '+String(e);
  })}catch(e){if(isInvalidContextError(e))stopInvalidatedContext();else if(!lifecycle.stopped)state.lastError='callback: '+String(e)}};
- // ChatSequel's own badge/tooltip updates are not ChatGPT replies. Ignore
+ // Conversation Relay's own badge/tooltip updates are not ChatGPT replies. Ignore
  // their mutations so they cannot repeatedly trigger a full transcript scan.
  const extensionOwnedMutation=record=>{
   const el=record.target?.nodeType===1?record.target:record.target?.parentElement;
@@ -767,7 +767,7 @@
    '#chatsequel-teach-button,#cs3-teacher,.cs3-graphic-tooltip';
   if(el?.closest?.(owned))return true;
   // A top-level append/remove has document/body as target. Suppress it only
-  // if every added/removed element belongs to ChatSequel; never skip page UI.
+  // if every added/removed element belongs to Conversation Relay; never skip page UI.
   const nodes=[...record.addedNodes,...record.removedNodes].filter(n=>n.nodeType===1);
   return nodes.length>0 && nodes.every(n=>n.matches?.(owned));
  };
@@ -890,7 +890,7 @@
   if(message?.type==='CS3_CONTENT_PING'){reply({ok:true,contentVersion:CONTENT_VERSION});return}
   if(message?.type==='CS3_CHECK'){runSafely(check);reply({ok:true});return}
   // v2.4.46: alarm wake. Ignored unless THIS monitor has already seen the tab ENABLED, so a disabled tab is never
-  // touched (check() would call stopInvalidatedContext('tab-inactive') and remove the ChatSequel strip).
+  // touched (check() would call stopInvalidatedContext('tab-inactive') and remove the Conversation Relay strip).
   if(message?.type==='CS3_WAKE'){const eligible=state.wakeEligible===true;if(eligible&&message.probe!==true)runSafely(check);
    // v2.4.55: report the page-side stage (and a short error, no user content) so the worker can trace and self-heal a stall.
    reply({ok:true,wake:eligible,stage:String(state.sendStage||'').slice(0,72),lastError:String(state.lastError||'').slice(0,120),detail:String(state.sendDetail||'').slice(0,72)});return}

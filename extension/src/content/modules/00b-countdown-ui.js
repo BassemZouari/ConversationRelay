@@ -384,7 +384,7 @@
   }
   else if(waitingForRetry){
    // This is a REAL persisted-worker cooldown, not an invented wait before
-   // the first immediate Retry. Render it smoothly beside ChatSequel.
+   // the first immediate Retry. Render it smoothly beside Conversation Relay.
    const seconds=(Math.ceil((state.retryCooldownUntil-Date.now())/100)/10).toFixed(1);
    caption=window.CS3_I18N?.format('Retry ראשון בוצע — ניסיון אוטומטי נוסף בעוד {seconds} שניות',{seconds})||('Retry ראשון בוצע — ניסיון אוטומטי נוסף בעוד '+seconds+' שניות');
   }

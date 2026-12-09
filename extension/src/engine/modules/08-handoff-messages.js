@@ -293,7 +293,7 @@ async function cs3HandleHandoffMessage(msg,sender,id){
     sourceTitle:String(snapshot.title||'').slice(0,220),
     manualConfirmedAt:now,
     // A fresh HANDOFF NOW click can authorize replacement of an OLD, visibly
-    // generated, unsent same-source ChatSequel draft even when the previous
+    // generated, unsent same-source Conversation Relay draft even when the previous
     // transfer metadata is missing. The target still verifies exact source,
     // no native attachments, current session and a durable displaced-text backup.
     ...(approvedPriorDraftReplacement&&(!previous||

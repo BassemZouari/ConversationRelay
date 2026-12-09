@@ -3,7 +3,7 @@
       "message": "Dopo la risposta di ChatGPT, invia il testo scelto nelle schede attive. HANDOFF prepara il contesto disponibile per una nuova chat."
    },
    "extensionName": {
-      "message": "Conversation Relay - Continuazione automatica per ChatGPT"
+      "message": "Conversation Relay"
    },
    "popupInitFailed": {
       "message": "Impossibile inizializzare Conversation Relay. Riapri il popup o ricarica l’estensione."

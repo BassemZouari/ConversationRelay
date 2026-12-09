@@ -242,7 +242,7 @@ const CONTENT_VERSION=chrome.runtime.getManifest().version;
 const reconnectInFlight=new Map();
 let exactDraftClaimSequence=0;
 let deliveryRetryClaimSequence=0;
-const log=(...a)=>console.info('[ChatSequel v3]',...a);
+const log=(...a)=>console.info('[Conversation Relay v3]',...a);
 // v2.4.27: DEBUG-only per-key I/O timing (storageQueueProbe.ioStats). The v2.4.26 DEBUG showed 'tab-state-repair'
 // jobs of ~2.8 s each but not WHICH step is slow (11 MB cs3:handoff read? 221 KB cs3:conversations write? tab lookup?).
 // Pure measurement: no behaviour change, bounded to 24 keys, metadata only.

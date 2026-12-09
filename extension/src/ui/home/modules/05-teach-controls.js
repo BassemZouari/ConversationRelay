@@ -1,5 +1,5 @@
 'use strict';
-// ---- Teach ChatSequel a button or message (v0.3.116) ------------------------------------
+// ---- Teach Conversation Relay a button or message (v0.3.116) ------------------------------------
 // The user picks a role here, then clicks the real item on the ChatGPT page (label-teacher.js).
 // Stored in chrome.storage.local["cs3:userLabels"]; labels.js reads it in every ChatGPT tab.
 (()=>{
@@ -42,7 +42,7 @@
   if(!tabId){status(s.needTab);return}
   const role=el('teachRole').value;
   const msg={type:'CS3_TEACH_START',kind:BANNERS.includes(role)?'banner':'button',key:role,ui:{...s.overlay,roles:s.roles}};
-  // A tab opened before this version can have other ChatSequel listeners but no teacher: then
+  // A tab opened before this version can have other Conversation Relay listeners but no teacher: then
   // sendMessage RESOLVES with undefined (it does not throw). Treat anything but ok:true as
   // "teacher not running here", inject the scripts once, and ask again.
   let identity;

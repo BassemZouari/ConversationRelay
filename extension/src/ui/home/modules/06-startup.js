@@ -11,7 +11,7 @@
  tabId=t.id;
  // Recover even the last keystroke from a popup that was closed before the
  // debounced full-settings request had time to execute.
- try{await loadPhraseDraft()}catch(e){console.warn('[ChatSequel] TEXT journal read failed',String(e))}
+ try{await loadPhraseDraft()}catch(e){console.warn('[Conversation Relay] TEXT journal read failed',String(e))}
  // A toolbar popup can take document focus away from ChatGPT without the
  // user selecting a different tab. Keep a short-lived, same-window proof
  // while THIS popup exists; the worker validates source identity afresh.
@@ -38,7 +38,7 @@
   await new Promise(resolve=>setTimeout(resolve,1500));
   badgeResult=await request('CS3_BADGE_REFRESH').catch(e=>({ok:false,error:String(e)}));
  }
- if(!badgeResult?.ok)(transientBadge.has(badgeResult?.error)?console.debug:console.warn)('[ChatSequel] badge update unavailable:',badgeResult?.error);
+ if(!badgeResult?.ok)(transientBadge.has(badgeResult?.error)?console.debug:console.warn)('[Conversation Relay] badge update unavailable:',badgeResult?.error);
 
 })().catch(e=>{el('tabStatus').textContent=uiText('Unable to load tab state');feedback(String(e))});
 
@@ -94,4 +94,4 @@
  notice.append(title,whatsNew,dismiss);
  host.querySelector('.top')?.after(notice);
  scheduleAuto();
-})().catch(error=>console.warn('[ChatSequel] update announcement unavailable',error));
+})().catch(error=>console.warn('[Conversation Relay] update announcement unavailable',error));

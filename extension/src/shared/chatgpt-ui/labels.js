@@ -1,10 +1,10 @@
 'use strict';
-// ChatGPT button labels. These are NOT ChatSequel's own UI translations.
+// ChatGPT button labels. These are NOT Conversation Relay's own UI translations.
 // Verified dictionary values include browser-observed button aria-labels for
 // 14 native ChatGPT UI languages in the supplied Codex LIVE evidence archive.
 // Historical source variants remain for backward compatibility; unverified
 // linguistic candidates are not evidence of a successful click on their own.
-// All languages are searched together: ChatGPT and ChatSequel language settings
+// All languages are searched together: ChatGPT and Conversation Relay language settings
 // are independent. Structural selectors and safety checks take precedence.
 (()=>{
  // Real-page labels below are corroborated by the provided Codex LIVE DOM

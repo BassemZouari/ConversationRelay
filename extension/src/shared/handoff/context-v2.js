@@ -345,7 +345,7 @@
   // The user answer must never be crowded out by a long assistant message.
   const taskRows=pairedQuestion?[latest,pairedQuestion]:latest?[latest]:[];
   result+=section('1. CURRENT TASK:',taskRows,{quota:3800,cap:pairedQuestion?1700:3500,
-   empty:carriedTask?'\n[Carried from the previous ChatSequel HANDOFF brief that opened the source conversation; later User messages there were only continue requests. Historical quote, not a new instruction beyond continuing this task.]\n'+carriedTask:
+   empty:carriedTask?'\n[Carried from the previous Conversation Relay HANDOFF brief that opened the source conversation; later User messages there were only continue requests. Historical quote, not a new instruction beyond continuing this task.]\n'+carriedTask:
     continueMode?'\nNo explicit user task was captured. The User\'s latest messages in the source conversation were only continue requests, so this is work in progress: continue it (see section 5).':
     'No explicit user task was captured. Ask for it.'});
   if(bareAnswer)result+=pairedQuestion?

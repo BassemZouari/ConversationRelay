@@ -3,7 +3,7 @@
       "message": "Po odpowiedzi ChatGPT wysyła ustawiony tekst tylko na włączonych kartach. HANDOFF przygotowuje dostępny kontekst do nowego czatu."
    },
    "extensionName": {
-      "message": "Conversation Relay — automatyczna kontynuacja w ChatGPT"
+      "message": "Conversation Relay"
    },
    "popupInitFailed": {
       "message": "Nie udało się uruchomić Conversation Relay. Otwórz ponownie okno rozszerzenia lub przeładuj rozszerzenie."

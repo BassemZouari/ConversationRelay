@@ -186,7 +186,7 @@ async function cs3V2HandoffBriefWithBase(args){
  if(includeHistory){
   handoffEvidenceFiles=chain?.files?.length?chain.files:
    observed.length?[await cs3AttachmentPackObservedText(
-    'ChatSequel-observed-'+args.conversation.slice(0,8)+'.txt',
+    'Conversation-Relay-observed-'+args.conversation.slice(0,8)+'.txt',
     integrityEngine.archive({conversation:args.conversation,rows:observed}))]:[];
  }
  const handoffEvidenceFile=handoffEvidenceFiles[0]||null;
@@ -308,18 +308,20 @@ async function cs3InheritV2AfterVerifiedHandoff(transfer, destination, tabId){
   // No change to Auto Continue or to any Send/HANDOFF authorization.
   if(inherited&&await cs3V2Enabled(destination))await ensureContent(tabId).catch(()=>null);
   return inherited;
- }catch(e){console.warn('[ChatSequel] V2 context inheritance skipped',String(e));return false;}
+ }catch(e){console.warn('[Conversation Relay] V2 context inheritance skipped',String(e));return false;}
 }
 // Full source evidence is durable in IndexedDB; the rolling local-storage
 // excerpt view is optional.  A slow archival transaction must never occupy
 // the serialized Send/STOP/HANDOFF ledger lane (or block another tab).
 const cs3ContextCaptureInFlight=new Map();
 const cs3ContextClearPending=new Set();
+// A clear of this chat, or About -> Delete saved copies for every chat.
+const cs3ContextClearing=conv=>cs3ContextClearPending.has(conv)||cs3ChainWritesBlocked();
 const CS3_OPTIONAL_EXCERPT_HIGH_WATER_BYTES=8*1024*1024;
 const CS3_OPTIONAL_EXCERPT_BACKOFF_MS=3*60*1000;
 let cs3OptionalExcerptBackoffUntil=0;
 function cs3BeginContextCapture(conv,task){
- if(cs3ContextClearPending.has(conv))return Promise.resolve({ok:false,error:'context-clear-in-progress'});
+ if(cs3ContextClearing(conv))return Promise.resolve({ok:false,error:'context-clear-in-progress'});
  if(cs3ContextCaptureInFlight.has(conv))return Promise.resolve({ok:false,error:'context-capture-in-progress'});
  const running=Promise.resolve().then(task);
  cs3ContextCaptureInFlight.set(conv,running);
@@ -360,7 +362,7 @@ async function cs3HandleV2Message(msg,sender,id){
    // This expensive, append-only IndexedDB operation runs OUTSIDE the single
    // global storage lane. Concurrent capture of the same conversation is
    // coalesced, and an explicit Clear waits for it before deleting evidence.
-   if(cs3ContextClearPending.has(conv)||await currentConversation(id)!==conv)
+   if(cs3ContextClearing(conv)||await currentConversation(id)!==conv)
     return {ok:false,error:'v2-source-changed'};
    const freshDocument=await cs3VerifyContentSender(id,sender,conv);
    if(!freshDocument.ok||initialDocument.documentId&&freshDocument.documentId!==initialDocument.documentId)
@@ -379,7 +381,7 @@ async function cs3HandleV2Message(msg,sender,id){
    // queue when the authoritative IndexedDB archive is already committed.
    // Thus a quota-saturated preview cannot delay STOP/Continue/HANDOFF at all.
    if(!await cs3CanStoreOptionalExcerpt()){
-    if(cs3ContextClearPending.has(conv)||await currentConversation(id)!==conv)
+    if(cs3ContextClearing(conv)||await currentConversation(id)!==conv)
      return {ok:false,error:'v2-source-changed-before-cache'};
     return fullArchiveCommitted?
      {ok:true,added:0,stored:0,archived:fullCapture.length,optionalPreviewDeferred:true}:
@@ -388,7 +390,7 @@ async function cs3HandleV2Message(msg,sender,id){
    // Only the short, OPTIONAL excerpt cache requires the ordinary serialized
    // storage lane. The full historical archive has already been committed.
    return serialized(async()=>{
-    if(cs3ContextClearPending.has(conv)||await currentConversation(id)!==conv)
+    if(cs3ContextClearing(conv)||await currentConversation(id)!==conv)
      return {ok:false,error:'v2-source-changed-before-cache'};
     const finalDocument=await cs3VerifyContentSender(id,sender,conv);
     if(!finalDocument.ok||initialDocument.documentId&&
@@ -412,7 +414,7 @@ async function cs3HandleV2Message(msg,sender,id){
     }
     if(added||turns.length!==old?.turns?.length){
      if(turns.length>120){const first=turns.slice(0,12);turns=[...first,...turns.slice(-108)];}
-     if(cs3ContextClearPending.has(conv)||await currentConversation(id)!==conv)
+     if(cs3ContextClearing(conv)||await currentConversation(id)!==conv)
       return {ok:false,error:'beta-source-changed-before-commit'};
      try{await chrome.storage.local.set({[key]:{version:1,conversation:conv,updatedAt:Date.now(),turns}})}
      catch(e){

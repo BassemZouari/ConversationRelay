@@ -101,7 +101,7 @@ async function automaticHandoffSourceDecision(id,conv){
  }catch(e){return {...reject('cannot-verify-tab-focus'),diagnostic:String(e).slice(0,120)};}
 }
 // An extension toolbar popup steals focus from the ChatGPT document. A live,
-// tab-specific popup heartbeat proves that the user is viewing ChatSequel
+// tab-specific popup heartbeat proves that the user is viewing Conversation Relay
 // *for that same active source tab*, rather than an unrelated background tab.
 // Proof is ephemeral (2.5s), tied to a live runtime Port and one window.
 // A different explicitly focused Chrome window remains an absolute blocker.

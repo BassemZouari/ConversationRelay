@@ -60,7 +60,7 @@ function engineStallInfo(r){
 function offerEngineReload(reason){
  feedback(uiFormat('Activation failed: {reason}',{reason}));
  let go=false;
- try{go=typeof confirm==='function'&&confirm('ChatSequel engine is stuck ('+reason+'). Reload it now? Saved state is kept. Then refresh the ChatGPT tab and press Enable again.\n\nמנוע ChatSequel תקוע. לטעון מחדש? המצב נשמר. אחר כך רענן את לשונית ChatGPT ולחץ Enable.')}catch(_e){}
+ try{go=typeof confirm==='function'&&confirm('Conversation Relay engine is stuck ('+reason+'). Reload it now? Saved state is kept. Then refresh the ChatGPT tab and press Enable again.\n\nמנוע Conversation Relay תקוע. לטעון מחדש? המצב נשמר. אחר כך רענן את לשונית ChatGPT ולחץ Enable.')}catch(_e){}
  if(go)chrome.runtime.reload();
 }
 // Pending auto-saves are serialized; the final settings write happens BEFORE CS3_ENABLE.

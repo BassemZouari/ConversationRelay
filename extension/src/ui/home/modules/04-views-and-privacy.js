@@ -20,7 +20,7 @@ const lang=el('language');if(lang){
   if(languageEdited)return;
   lang.value=I18N?.normalizeLang(d['cs3:uiLanguage']||chrome.i18n?.getUILanguage?.()||'en')||'en';
   I18N?.setLanguage(lang.value);
- }).catch(e=>console.warn('[ChatSequel] language read failed',String(e)));
+ }).catch(e=>console.warn('[Conversation Relay] language read failed',String(e)));
  lang.onchange=()=>{
   languageEdited=true;
   const selected=lang.value;
@@ -143,7 +143,7 @@ async function refreshPrivacyStatus(){
  try{
   const r=await request('CS3_PRIVACY_STATUS');
   if(!r?.ok)throw new Error(r?.error||'unavailable');
-  const count=Number(r.savedCopy)+Number(r.debugCopy)+Number(r.archivedTransfers)+Number(r.completedTransferCopies)+Number(r.betaContextRecords||0);
+  const count=Number(r.savedCopy)+Number(r.debugCopy)+Number(r.archivedTransfers)+Number(r.completedTransferCopies)+Number(r.betaContextRecords||0)+Number(r.chainArchiveConversations||0);
   status.textContent=uiFormat('Removable copies: {count}. Protected unfinished/uncertain transfers: {protected}.',{count,protected:r.protectedTransferCopies});
   button.disabled=count===0;
  }catch(e){status.textContent=uiFormat('Could not read saved data: {reason}',{reason:String(e)});button.disabled=true;}

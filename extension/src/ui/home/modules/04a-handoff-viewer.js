@@ -138,7 +138,7 @@ handoffViewerNode('handoffViewerDownload').onclick=()=>{
  const url=URL.createObjectURL(new Blob([handoffViewerText],{type:'text/plain;charset=utf-8'}));
  try{
   const link=document.createElement('a');link.href=url;
-  link.download='ChatSequel-HANDOFF-'+new Date().toISOString().replace(/[:.]/g,'-')+'.txt';
+  link.download='Conversation-Relay-HANDOFF-'+new Date().toISOString().replace(/[:.]/g,'-')+'.txt';
   document.body.appendChild(link);link.click();link.remove();
   handoffViewerNode('handoffViewerStatus').textContent=viewerText('HANDOFF saved as TXT. No Send.');
  }finally{setTimeout(()=>URL.revokeObjectURL(url),5000)}

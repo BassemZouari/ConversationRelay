@@ -81,7 +81,7 @@ async function cs3TryOpenUpdatePopup(version,retry=false){
   }catch(error){blockedReason=String(error?.message||error).slice(0,180);}
   // v2.4.25: the standalone window is OFF by default. Whenever Chrome refused action.openPopup()
   // (no user gesture / no focused window - common right after a reload) it used to open the whole
-  // ChatSequel UI as a separate window. The release notice is shown as a banner inside the normal
+  // Conversation Relay UI as a separate window. The release notice is shown as a banner inside the normal
   // toolbar popup on the next click instead (see ui/home/modules/06-startup.js).
   try{
    if(CS3_UPDATE_STANDALONE_WINDOW&&await cs3OpenStandaloneUpdateWindow(version))return true;

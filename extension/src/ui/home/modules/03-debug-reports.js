@@ -140,7 +140,7 @@ async function debugCollectOnce(id){
  }};
  const start=await timed('initialTabIdentityMs',()=>debugReadTarget(id));
  const reasons=[];
- if(start.selectedTabId!==id)throw new Error('The selected Chrome tab changed. Reopen ChatSequel on the intended tab and collect again.');
+ if(start.selectedTabId!==id)throw new Error('The selected Chrome tab changed. Reopen Conversation Relay on the intended tab and collect again.');
  if(!start.identity.onChatGPT)throw new Error('The selected tab is no longer a ChatGPT page.');
  // Request an inexpensive current state to choose the correct active/passive
  // diagnostic path. Run the slower worker and DOM snapshots in parallel.
@@ -522,7 +522,7 @@ el('debugCopy').onclick=async()=>{
   }catch(e){backupError=String(e)}
   if(backupError)debugCopyStatus(uiText('DEBUG backup failed. Download JSON instead.'),false);
   else if(!outcome.historySizeEligible)debugCopyStatus(uiText('Copy accepted but saved DEBUG exceeds the 4 MB Win+V item limit.'),false);
-  else debugCopyStatus(uiFormat('Copied and saved inside ChatSequel ({method}). You can copy it again or download JSON.',{method:outcome.method}),true);
+  else debugCopyStatus(uiFormat('Copied and saved inside Conversation Relay ({method}). You can copy it again or download JSON.',{method:outcome.method}),true);
  }catch(e){debugCopyStatus(uiFormat('Copy failed: {reason}',{reason:String(e?.message||e)}),false)}
  finally{button.disabled=!debugReport;button.textContent=uiText('Copy report')}
 };
@@ -569,7 +569,7 @@ el('debugCopySaved').onclick=async()=>{
  savedDebugReady=true;setSavedDebugCopyReady();
  const storageError=storeResult.status==='rejected'?storeResult.reason:null;
  if(copyResult.status==='fulfilled'){
-  debugCopyStatus(uiFormat('Copied and saved inside ChatSequel ({method}). You can copy it again or download JSON.',{method:copyResult.value.method}),true);
+  debugCopyStatus(uiFormat('Copied and saved inside Conversation Relay ({method}). You can copy it again or download JSON.',{method:copyResult.value.method}),true);
   if(storageError)debugCopyStatus(uiFormat('Copy accepted but saving the pinned report failed: {reason}',{reason:String(storageError)}),false);
   else if(!copyResult.value.historySizeEligible)debugCopyStatus(uiText('Copy accepted but saved DEBUG exceeds the 4 MB Win+V item limit.'),false);
  }else{
@@ -597,7 +597,7 @@ el('debugViewSaved').onclick=async()=>{
 };
 function downloadDebugText(text,kind){
  if(!text)throw new Error(uiText('No saved report to download'));
- const name='ChatSequel-DEBUG-'+kind+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+ const name='Conversation-Relay-DEBUG-'+kind+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
  const url=URL.createObjectURL(new Blob([text],{type:'application/json;charset=utf-8'}));
  const anchor=document.createElement('a');anchor.href=url;anchor.download=name;
  document.body.appendChild(anchor);anchor.click();anchor.remove();

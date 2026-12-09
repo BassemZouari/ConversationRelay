@@ -1,5 +1,5 @@
 'use strict';
-// ChatSequel graphical tooltips for extension-owned controls only.
+// Conversation Relay graphical tooltips for extension-owned controls only.
 // Never changes titles or semantics of ChatGPT's own controls.
 (()=>{
  if(window.CS3_GRAPHIC_TOOLTIPS?.revision===2)return;

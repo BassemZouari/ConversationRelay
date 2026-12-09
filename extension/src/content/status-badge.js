@@ -71,7 +71,7 @@ let BADGE_VERSION;
 try{BADGE_VERSION=chrome.runtime.getManifest().version;}catch(_e){return;}
 window.CS3_GRAPHIC_TOOLTIPS?.install({mode:"page"});
 const FADE_MS=260;
-const COMPOSER_GAP_PX=3; // Visible gap between ChatSequel UI pills and the top of the prompt composer.
+const COMPOSER_GAP_PX=3; // Visible gap between Conversation Relay UI pills and the top of the prompt composer.
 let alive=true,enabled=null,lastPoll=0,lastHandoffPoll=0,node=null,timer=null,cs3WasHidden=false;
 let handoffPill=null,handoffText=null,handoffLabel=null,handoffPause=null,handoffStop=null,handoffNowButton=null,handoffInfo=null,handoffRole='other',handoffControlBusy=false,handoffPauseBusy=false,handoffControlError='',handoffControlErrorUntil=0;
 let pauseNotice=null,pauseCaption=null,pauseResume=null,pauseStop=null,pauseNow=null,pauseState=null,pauseActionBusy=false,pauseError='';
@@ -654,7 +654,7 @@ icon.alt='';icon.width=19;icon.height=19;
 icon.src=chrome.runtime.getURL('assets/images/icons/app/icon32.png');
 icon.style.cssText='width:19px;height:19px;object-fit:contain;display:block;flex-shrink:0;';
 const label=document.createElement('span');label.dir='auto';
-label.textContent=badgeText(isOn?'ChatSequel enabled':'ChatSequel disabled');
+label.textContent=badgeText(isOn?'Conversation Relay enabled':'Conversation Relay disabled');
 layer.append(icon,label);
 return layer;
 }
@@ -829,10 +829,10 @@ onLayer.setAttribute('aria-hidden',String(!current));
 offLayer.setAttribute('aria-hidden',String(current));
 }
 const onLabel=onLayer?.querySelector('span'),offLabel=offLayer?.querySelector('span');
-const onText=badgeText('ChatSequel enabled'),offText=badgeText('ChatSequel disabled');
+const onText=badgeText('Conversation Relay enabled'),offText=badgeText('Conversation Relay disabled');
 if(onLabel&&onLabel.textContent!==onText)onLabel.textContent=onText;
 if(offLabel&&offLabel.textContent!==offText)offLabel.textContent=offText;
-const ariaText=badgeText(current?'ChatSequel enabled':'ChatSequel disabled')+' — '+badgeText('Open ChatSequel');
+const ariaText=badgeText(current?'Conversation Relay enabled':'Conversation Relay disabled')+' — '+badgeText('Open Conversation Relay');
 if(node.getAttribute('aria-label')!==ariaText)node.setAttribute('aria-label',ariaText);
 if(!lastPositioned&&!layoutDebounce)queuePosition(80);
 }

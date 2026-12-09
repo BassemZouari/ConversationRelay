@@ -1443,7 +1443,7 @@ let attachmentAttempt=__persist.attachmentAttempt||null;
   // Remember the verified fresh target even while the composer is mounted.
   // The same-document route can change before a remount makes the fallback necessary.
   if(h.phase==='wait-send'&&role==='target')verifiedTargetComposerRemount();
-  // The persistent ChatSequel badge owns the compact, in-row 30s/15s timer.
+  // The persistent Conversation Relay badge owns the compact, in-row 30s/15s timer.
   // Keep this agent active for HANDOFF writing/sending, but avoid a second
   // floating countdown/card when the badge's timer is available.
   const compact=document.getElementById('chatsequel-handoff-countdown');

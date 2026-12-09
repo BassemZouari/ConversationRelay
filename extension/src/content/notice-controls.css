@@ -15,7 +15,7 @@
 /* On small screens action buttons remain together on the second row if needed. */
 @media(max-width:395px){.cs3-notice-actions{min-width:0!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important}.cs3-notice-caption{flex-basis:auto!important}.cs3-notice-row{min-width:0!important}}
 
-/* A brown notice must NEVER exceed the red/green ChatSequel badge height.
+/* A brown notice must NEVER exceed the red/green Conversation Relay badge height.
    Keep Stop, Pause/Resume and Continue Now on the same horizontal line.
    When space is tight, truncate caption (not the action group). */
 .cs3-notice-row,
@@ -68,7 +68,7 @@ html body #chatsequel-resume-at-countdown.cs3-notice-two-line{
 }
 /* v1.0.27 — blue, localized progress is never presented as a brown blocker.
    Progress has no faux Stop/Pause/Continue Now controls: those remain
-   available through the green ChatSequel badge / popup. */
+   available through the green Conversation Relay badge / popup. */
 #chatsequel-pause-notice.cs3-notice-information{
  background:rgba(23,70,122,.97)!important;
  border:1px solid rgba(129,193,255,.55)!important;

@@ -1,5 +1,5 @@
 'use strict';
-// ChatSequel — "teach a button or message" picker (v0.3.116).
+// Conversation Relay — "teach a button or message" picker (v0.3.116).
 // The user chooses what an item is in the popup, then clicks that item on the ChatGPT page.
 // While picking, page clicks are swallowed: NOTHING is clicked, sent or retried. The user sees
 // the exact text and confirms before anything is stored. Stored labels only widen label
@@ -24,13 +24,13 @@
   confirm:'Save “{text}” as: {role}?',
   confirmBanner:'Save the message “{text}” as: {role}?',
   alsoButton:'Also save its button “{button}” as: {buttonRole}.',
-  saved:'Saved. ChatSequel will recognize it now.',
+  saved:'Saved. Conversation Relay will recognize it now.',
   notButton:'That is not a button. Click the button itself.',
   noBanner:'Could not find a short message with one button here. Click on the message itself.',
   tooLong:'The text is too long. Pick the short message, not the conversation.',
   badLabel:'This button has no usable label.',
   wrongPlace:'This item is in the wrong place for this role.',
-  already:'ChatSequel already recognizes this.',
+  already:'Conversation Relay already recognizes this.',
   conflict:'This text is already used for a different role.',
   full:'The list is full. Remove an item in the popup first.',
   failed:'Could not save.',

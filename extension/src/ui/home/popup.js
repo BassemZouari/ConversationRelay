@@ -381,7 +381,7 @@ function renderClosedTabReview(s){
  panel.dataset.recordedAt=String(block.recordedAt);
  panel.dataset.claimedAt=String(block.claimedAt);
  const he=String(I18N?.language||'en').toLowerCase().startsWith('he');
- if(help)help.textContent=uiText('ChatSequel checks the old attempt automatically. Without delivery proof, it will never replay that Send.');
+ if(help)help.textContent=uiText('Conversation Relay checks the old attempt automatically. Without delivery proof, it will never replay that Send.');
  button.textContent=uiText('Manual recovery (only if automatic recovery is unavailable)');
 }
 // Show an uncertain cross-tab Send without guessing whether delivery happened.

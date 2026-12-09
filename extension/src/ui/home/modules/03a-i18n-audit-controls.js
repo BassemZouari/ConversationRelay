@@ -47,7 +47,7 @@ function summarize(data,runId){
 function saveJson(value){
  const blob=new Blob([JSON.stringify(value,null,2)+'\n'],{type:'application/json'});
  const url=URL.createObjectURL(blob);
- try{const anchor=document.createElement('a');anchor.href=url;anchor.download='ChatSequel-i18n-usage-'+Date.now()+'.json';anchor.click()}
+ try{const anchor=document.createElement('a');anchor.href=url;anchor.download='Conversation-Relay-i18n-usage-'+Date.now()+'.json';anchor.click()}
  finally{setTimeout(()=>URL.revokeObjectURL(url),60000)}
 }
 async function withBusy(work){if(busy)return;busy=true;[toggle,download,clear].forEach(x=>x.disabled=true);

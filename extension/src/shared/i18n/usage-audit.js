@@ -1,4 +1,4 @@
-/* ChatSequel i18n usage audit — opt-in, local-only, key-only telemetry. */
+/* Conversation Relay i18n usage audit — opt-in, local-only, key-only telemetry. */
 (()=>{'use strict';
 const CONTROL='cs3:i18n-audit:control';
 const PREFIX='cs3:i18n-audit:sample:';

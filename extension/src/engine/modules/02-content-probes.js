@@ -352,7 +352,7 @@ function handoffRestartComposerProbe(options={}){
  // after assistant turns are virtualized. Task evidence fills missing labels.
  const sourceMode=nativeComposerMode||(workProgress?'work':'unknown');
  // Only native ChatGPT generation controls count. The always-present
- // ChatSequel brown notice also has a Stop button, which must NEVER turn
+ // Conversation Relay brown notice also has a Stop button, which must NEVER turn
  // a completed response into a false generation-active navigation failure.
  const stopSelector=(window.CS3_UI_LABELS?.btn?.('stop')||'button[aria-label="Stop"]')+',button[data-testid="stop-button"]';
  const nativeStop=[...document.querySelectorAll(stopSelector)].some(button=>

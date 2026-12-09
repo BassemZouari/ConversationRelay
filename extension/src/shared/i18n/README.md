@@ -1,4 +1,4 @@
-# ChatSequel localization architecture — v1.0.84 (STAGED)
+# Conversation Relay localization architecture — v1.0.84 (STAGED)
 
 The 15 supported languages have one canonical JavaScript file each:
 
@@ -24,7 +24,7 @@ src/shared/i18n/runtime.js  # Language-independent translation functions
 Each `<locale>.js` owns four dictionaries for **that locale only**:
 
 1. `window.__CS3_I18N_PACKS[locale]` — interface messages, 874 exact keys (as of v2.0.82).
-2. `window.CS3_TEACH_STRINGS[locale]` — Teach ChatSequel picker, labels and overlays.
+2. `window.CS3_TEACH_STRINGS[locale]` — Teach Conversation Relay picker, labels and overlays.
 3. `window.CS3_PRIVACY_STRINGS[locale]` — in-extension privacy summary.
 4. `window.CS3_COUNTDOWN_TEMPLATES[locale]` — exceptional countdown grammar, if needed.
 
