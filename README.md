@@ -8,6 +8,13 @@ Conversation Relay is a Chromium extension for automatically continuing ChatGPT 
 - Pause, resume, stop, continuation limits, duplicate-send protection and uncertain-delivery recovery.
 - Optional HANDOFF to a new chat when a conversation reaches ChatGPT's length limit, and diagnostic reports.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/popup-dark.png">
+  <img src="docs/assets/readme/popup-light.png" alt="Conversation Relay 0.2.0 toolbar popup showing a stopped session, Standard, Timing and Smart modes, the configured message, delay and maximum sends." width="390">
+</picture>
+
+*Toolbar popup in v0.2.0, captured in an isolated synthetic conversation.*
+
 ## At a glance
 
 **Version 0.2.0** · Chromium (Manifest V3) · JavaScript · MIT
