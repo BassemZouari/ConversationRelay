@@ -7,11 +7,13 @@ Conversation Relay is a Chromium extension for automatically continuing ChatGPT 
 [Download v0.2.0](https://github.com/bassemzouari/ConversationRelay/releases/tag/v0.2.0) · [Changelog](extension/CHANGELOG.md) · [Privacy](PRIVACY.md)
 
 <picture>
+  <source media="(min-width: 1000px) and (prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-dark.png">
+  <source media="(min-width: 1000px)" srcset="docs/assets/readme/feature-light.png">
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/popup-dark.png">
-  <img src="docs/assets/readme/popup-light.png" alt="Conversation Relay 0.2.0 toolbar popup showing a stopped session, Standard, Timing and Smart modes, the configured message, delay and maximum sends." width="390">
+  <img src="docs/assets/readme/popup-light.png" alt="Conversation Relay 0.2.0 toolbar popup showing a stopped session, Standard, Timing and Smart modes, the configured message, delay and maximum sends. Start deliberately, choose a mode and set a bounded run.">
 </picture>
 
-*Toolbar popup in v0.2.0, captured in an isolated synthetic conversation.*
+*Actual v0.2.0 toolbar popup from an isolated synthetic conversation. Wider screens include explanatory callouts; narrow screens retain the original popup.*
 
 <details>
 <summary>Watch the 14-second continuation demonstration</summary>
