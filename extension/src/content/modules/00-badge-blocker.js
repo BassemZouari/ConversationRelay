@@ -28,6 +28,9 @@
   const h=handoffInfo?.conversation===s.conversation&&handoffRole!=='other'?handoffInfo:null;
   // A reason is shown only when grounded in a current durable worker state or
   // a fresh DOM monitor reading.  Historical lastError never qualifies.
+  if(monitor?.stage==='foreign-continuation-extension'){
+   return {reason:'foreign-extension',caption:'Held: another continuation extension is on in this tab',paused,canResume:false};
+  }
   if(blockedBySecurity){
    return {reason:'security',caption:monitor?.humanVerification?
     'Blocked — ChatGPT verification required':'Checking security — waiting for a safe state',paused,canResume:false};

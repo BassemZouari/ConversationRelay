@@ -207,7 +207,7 @@ function repaintLanguage(){
   localizeRoot(document.body);
   document.documentElement.lang=locale.replaceAll('_','-');
   document.documentElement.dir=['he','ar','fa'].includes(locale)?'rtl':'ltr';
- }else for(const id of ['chatsequel-status-badge','chatsequel-countdown','chatsequel-handoff-automatic','chatsequel-handoff-countdown','chatsequel-resume-at-countdown','chatsequel-pause-notice','chatsequel-prior-handoff-notice','chatsequel-teach-button','chatsequel-usage-pulse','chatsequel-composer-usage','chatsequel-composer-usage-toggle'])
+ }else for(const id of ['relay-status-badge','relay-countdown','relay-handoff-automatic','relay-handoff-countdown','relay-resume-at-countdown','relay-pause-notice','relay-prior-handoff-notice','chatsequel-teach-button','chatsequel-usage-pulse','chatsequel-composer-usage','chatsequel-composer-usage-toggle'])
   localizeRoot(document.getElementById(id));
 }
 let languageRequestId=0;

@@ -70,7 +70,7 @@
    USER_ACTION_SEL,ASSISTANT_ACTION_SEL,HEADING_SEL,sel('readAloud'),sel('regenerate'),sel('copyMessage'),sel('editMessage'),
    ariaSel(EXTRA.strongAssistantAction),ariaSel(EXTRA.assistantAction),ariaSel(EXTRA.userAction)].filter(Boolean).join(','));
   // Page chrome and the extension's own UI never contribute evidence.
-  const EXT_UI_SEL='[id^="chatsequel-"],[id^="cs3-"],[data-chatsequel-ui]';
+  const EXT_UI_SEL='[id^="chatsequel-"],[id^="relay-"],[id^="cs3-"],[data-chatsequel-ui]';
   const TEXT_CHROME_SEL='nav,aside,header,footer,form,[role="dialog"],[role="alertdialog"],'+EXT_UI_SEL;
   const EVIDENCE_CHROME_SEL=TEXT_CHROME_SEL+',[contenteditable="true"]';
   const inChrome=el=>!!el.closest(EVIDENCE_CHROME_SEL);

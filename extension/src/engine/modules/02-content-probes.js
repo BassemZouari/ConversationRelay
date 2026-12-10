@@ -118,7 +118,7 @@ function platformLimitSnapshot(expectedSource='verified-platform-limit-alert'){
  if(expectedSource==='verified-terminal-response-failure'){
   const controls=Array.from(document.querySelectorAll('button,[role="button"]'));
   for(const button of controls){
-   if(!visible(button)||button.disabled||button.closest('[id^="chatsequel"],[class*="chatsequel"],[class*="MarkdownRoot"],[class*="DilResponseRoot"],.whitespace-pre-wrap,[data-testid="user-message"]'))continue;
+   if(!visible(button)||button.disabled||button.closest('[id^="chatsequel"],[id^="relay-"],[class*="chatsequel"],[class*="MarkdownRoot"],[class*="DilResponseRoot"],.whitespace-pre-wrap,[data-testid="user-message"]'))continue;
    if(!start(label(button))&&!start(button.getAttribute('aria-label')||''))continue;
    for(let el=button.parentElement,d=0;el&&d<6;el=el.parentElement,d++){
     if(el.matches('main,nav,aside,header,[role="main"]')||el===document.body)break;
@@ -142,7 +142,7 @@ function platformLimitSnapshot(expectedSource='verified-platform-limit-alert'){
  }
  else if(expectedSource!=='verified-platform-limit-alert')return {verified:false,reason:'unknown-proof-source'};
  if(expectedSource==='verified-platform-limit-alert')for(const button of document.querySelectorAll('button,[role="button"]')){
-  if(!visible(button)||button.disabled||button.closest('[class*="MarkdownRoot"],[class*="DilResponseRoot"],.whitespace-pre-wrap,[data-testid="user-message"],#chatsequel-countdown'))continue;
+  if(!visible(button)||button.disabled||button.closest('[class*="MarkdownRoot"],[class*="DilResponseRoot"],.whitespace-pre-wrap,[data-testid="user-message"],#relay-countdown,[id^="chatsequel-"]'))continue;
   if(!start(label(button))&&!start(button.getAttribute('aria-label')||''))continue;
   for(let el=button.parentElement,d=0;el&&d<9;el=el.parentElement,d++){
    if(el.matches('main,nav,aside,header,[role="main"],[role="navigation"]')||el===document.body||el===document.documentElement)break;
@@ -189,7 +189,7 @@ function platformLimitSnapshot(expectedSource='verified-platform-limit-alert'){
     const [r,g,b]=m.slice(1).map(Number);
     return r>=140&&r>g*1.35&&r>b*1.28;
    };
-   const excluded='[data-message-author-role],[data-testid="user-message"],[data-testid^="conversation-turn-"],.whitespace-pre-wrap,[class*="MarkdownRoot"],[class*="DilResponseRoot"],.markdown,.prose,blockquote,pre,code,[contenteditable="true"],#chatsequel-countdown,[id^="chatsequel"],[class*="chatsequel"],[id^="cs3-"],[class*="cs3-"]';
+   const excluded='[data-message-author-role],[data-testid="user-message"],[data-testid^="conversation-turn-"],.whitespace-pre-wrap,[class*="MarkdownRoot"],[class*="DilResponseRoot"],.markdown,.prose,blockquote,pre,code,[contenteditable="true"],#relay-countdown,[id^="chatsequel"],[id^="relay-"],[class*="chatsequel"],[id^="cs3-"],[class*="cs3-"]';
    const candidates=Array.from(main.querySelectorAll('p,span,div,[role="alert"],[role="status"]')).slice(-1200);
    let textMatch=false,nearComposer=false,styleMatch=false;
    for(const el of candidates){
@@ -260,7 +260,7 @@ function manualHandoffSnapshot(){
    fullText:content(node),sourceMessageId:node.getAttribute('data-message-id')||node.closest('[data-message-id]')?.getAttribute('data-message-id')||''}))
   .filter(x=>x.role!=='Unknown'&&x.text.length>1);
  const fallback=[...main.querySelectorAll('.whitespace-pre-wrap,[class*="MarkdownRoot"],[class*="DilResponseRoot"]')]
-  .filter(node=>visible(node)&&!node.closest('form,[role="dialog"],#chatsequel-countdown,#chatsequel-handoff-automatic,[class*="WritingBlock"]'))
+  .filter(node=>visible(node)&&!node.closest('form,[role="dialog"],#relay-countdown,[id^="chatsequel-"],#relay-handoff-automatic,[class*="WritingBlock"]'))
   .filter(node=>node.matches('.whitespace-pre-wrap')?!node.closest('[class*="MarkdownRoot"],[class*="DilResponseRoot"]'):
    !node.parentElement?.closest('[class*="MarkdownRoot"],[class*="DilResponseRoot"]'))
   .map(node=>({role:node.matches('.whitespace-pre-wrap')?'User':'Assistant',text:excerpt(node),
@@ -343,7 +343,7 @@ function handoffRestartComposerProbe(options={}){
  const taskTurn=!!main?.querySelector('[data-chatgpt-agent-turn-start]');
  const workProgress=taskTurn&&[...main.querySelectorAll('button')].some(el=>{
   if(!visible(el)||el.closest('aside,nav,form,[role="dialog"],'+
-    '[data-message-author-role="user"],[data-author-role="user"],[id^="chatsequel-"]'))return false;
+    '[data-message-author-role="user"],[data-author-role="user"],[id^="chatsequel-"],[id^="relay-"]'))return false;
   const label=String(el.textContent||'').trim().replace(/\s+/g,' ');
   return /^Worked for \d+(?:[.,]\d+)?\s*(?:s|m|h|seconds?|minutes?|hours?)(?:\s*\d+\s*(?:s|m))?$/i.test(label)||
    /^Working(?:\s*\.{1,3}|\s+for\s+\d+\s*(?:s|m|h))?$/i.test(label);
@@ -356,7 +356,7 @@ function handoffRestartComposerProbe(options={}){
  // a completed response into a false generation-active navigation failure.
  const stopSelector=(window.CS3_UI_LABELS?.btn?.('stop')||'button[aria-label="Stop"]')+',button[data-testid="stop-button"]';
  const nativeStop=[...document.querySelectorAll(stopSelector)].some(button=>
-  visible(button)&&!button.closest('[id^="chatsequel-"],#chatsequel-handoff-automatic,#chatsequel-countdown,#chatsequel-pause-notice,.cs3-notice-row,[data-cs3-no-tooltip],nav,aside,[role="dialog"]')&&
+  visible(button)&&!button.closest('[id^="chatsequel-"],[id^="relay-"],#relay-handoff-automatic,#relay-countdown,#relay-pause-notice,.cs3-notice-row,[data-cs3-no-tooltip],nav,aside,[role="dialog"]')&&
   (form.contains(button)||button.getAttribute('data-testid')==='stop-button'));
  if(nativeStop)return {ok:false,reason:'generation-active'};
  if(draft && options.allowTextDraft){

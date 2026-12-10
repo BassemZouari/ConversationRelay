@@ -38,7 +38,7 @@
   const label=document.createElement('span');label.className='cs3-graphic-tooltip-text';
   tip.append(icon,label);(document.body||document.documentElement).appendChild(tip);
   let current=null,originalTitle=null,addedAria=false,originalDescription=null,showTimer=null,hideTimer=null,titleWatch=null;
-  const pageScope='[id^="chatsequel-"],#cs3-teacher';
+  const pageScope='[id^="chatsequel-"],[id^="relay-"],#cs3-teacher';
   const scopeOk=node=>mode==='popup'||!!node.closest?.(pageScope);
   const iconOnly=node=>{
    const tag=node.tagName?.toLowerCase();if(!['a','button','summary'].includes(tag))return false;

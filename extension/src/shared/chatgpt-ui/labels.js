@@ -118,7 +118,7 @@
   const editorRect=composer.getBoundingClientRect();
   const candidates=Array.from(main.querySelectorAll('p,span,div,[role="alert"],[role="status"]')).slice(-1200);
   for(const el of candidates){
-   if(!visible(el)||el.closest('[data-message-author-role],[data-testid="user-message"],[data-testid^="conversation-turn-"],.whitespace-pre-wrap,[class*="MarkdownRoot"],[class*="DilResponseRoot"],.markdown,.prose,blockquote,pre,code,[contenteditable="true"],#chatsequel-countdown,[id^="chatsequel"],[class*="chatsequel"],[id^="cs3-"],[class*="cs3-"]'))continue;
+   if(!visible(el)||el.closest('[data-message-author-role],[data-testid="user-message"],[data-testid^="conversation-turn-"],.whitespace-pre-wrap,[class*="MarkdownRoot"],[class*="DilResponseRoot"],.markdown,.prose,blockquote,pre,code,[contenteditable="true"],#relay-countdown,[id^="chatsequel"],[id^="relay-"],[class*="chatsequel"],[id^="cs3-"],[class*="cs3-"]'))continue;
    const t=String(el.innerText||el.textContent||'').replace(/\s+/g,' ').trim();
    if(t.length<50||t.length>350)continue;
    const exactEnglish=/^you(?:['’]ve| have) reached the maximum length for this conversation\b/i.test(t);
@@ -197,7 +197,25 @@
    st.onChanged.addListener(window.__cs3UserLabelListener);
   }
  }catch(_e){}
- window.CS3_UI_LABELS=Object.freeze({version:2,btn,alt,match,matchControl,all,labels:LABELS,
+ // The store ChatSequel and SmartContinue share Relay's ancestry and still mark
+ // their in-page chip with the inherited ID. While that chip shows its enabled
+ // layer, two extensions would continue the same chat. A chip drawn by this
+ // extension (an older Relay build left in an open tab) is never foreign.
+ // Shared here because every Relay page script, the HANDOFF agent included,
+ // loads this file.
+ const foreignContinuationActive=()=>{
+  let own='';
+  try{own=chrome.runtime.getURL('')}catch(_e){return false}
+  for(const chip of document.querySelectorAll('[id="chatsequel-status-badge"]')){
+   if(!chip.isConnected||!chip.getClientRects().length)continue;
+   const icon=chip.querySelector('img[src^="chrome-extension://"]');
+   if(!icon||icon.src.startsWith(own))continue;
+   const on=chip.querySelector(':scope>.cs3-badge-on');
+   if(on&&Number(getComputedStyle(on).opacity)>=0.5)return true;
+  }
+  return false;
+ };
+ window.CS3_UI_LABELS=Object.freeze({version:2,foreignContinuationActive,btn,alt,match,matchControl,all,labels:LABELS,
    verified:VERIFIED,candidates:CANDIDATES,coverage:()=>Object.fromEntries(Object.entries(LABELS).map(([k,v])=>[k,Object.keys(v)])),
    isLimitText:value=>contains(LIMIT_FRAGMENTS,value)||contains(USER.limit,value),standaloneLimitStrip,errorKind,
    userKey:USER_KEY,userButtonKeys:USER_BUTTON_KEYS,userBannerKeys:USER_BANNER_KEYS,cleanUserItems,knownKeys,userLabels:()=>userItems.map(x=>({...x}))});

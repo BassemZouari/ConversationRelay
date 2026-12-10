@@ -8,7 +8,7 @@
  if(typeof window.__chatSequelCleanup==='function'){
   try{window.__chatSequelCleanup()}catch(_e){}
  }
- for(const old of document.querySelectorAll('[id="chatsequel-countdown"]'))old.remove();
+ for(const old of document.querySelectorAll('[id="relay-countdown"]'))old.remove();
  const previousBoots=Number(window.__chatSequelBootCount)||0;
  window.__chatSequelBootCount=previousBoots+1;
  window.__chatSequelV3=CONTENT_VERSION;
@@ -537,7 +537,7 @@
  const editorCandidates=()=>Array.from(document.querySelectorAll('#prompt-textarea,[data-testid="prompt-textarea"],[contenteditable][role="textbox"],.ProseMirror[contenteditable],textarea[placeholder],textarea[aria-label]'));
  // SmartContinue: the octane renderer's submit control is button[data-composer-submit] ("Send message").
  const composerActionSelector=B('send')+',button[data-testid="send-button"],button[data-composer-submit],button[aria-label="Send message"],'+B('startVoice')+','+B('dictate')+',button[data-testid="stop-button"]';
- const isForeignEditor=el=>!!el?.closest('nav,aside,[role="dialog"],#chatsequel-countdown,[data-testid="chatgpt-writing-block"],[class*="writing-block-editor"],[class*="magic-edit-minimal"],[class*="writing-block"],[class*="WritingBlock"],[class*="DilResponseRoot"],[aria-label="Start writing"]') || /^(?:Start writing|Edit writing block)$/i.test(el?.getAttribute('aria-label')||'');
+ const isForeignEditor=el=>!!el?.closest('nav,aside,[role="dialog"],#relay-countdown,[id^="chatsequel-"],[data-testid="chatgpt-writing-block"],[class*="writing-block-editor"],[class*="magic-edit-minimal"],[class*="writing-block"],[class*="WritingBlock"],[class*="DilResponseRoot"],[aria-label="Start writing"]') || /^(?:Start writing|Edit writing block)$/i.test(el?.getAttribute('aria-label')||'');
  const editorContext=el=>{
   if(!el||!el.isConnected||isForeignEditor(el)||el.getAttribute('contenteditable')==='false'||el.disabled||el.readOnly)return null;
   if(el.matches('textarea')){
@@ -548,7 +548,7 @@
   // a Writing Block or another composer has replaced the input surface.
   let ancestor=el.parentElement;
   for(let depth=0;ancestor && depth<11;depth++,ancestor=ancestor.parentElement){
-   if(ancestor.matches('main,body,html,[role="main"]')||ancestor.id==='chatsequel-countdown')break;
+   if(ancestor.matches('main,body,html,[role="main"]')||ancestor.id==='relay-countdown')break;
    const controls=Array.from(ancestor.querySelectorAll(composerActionSelector)).filter(button=>
     !isForeignEditor(button)&&button.getClientRects().length && getComputedStyle(button).visibility!=='hidden');
    if(!controls.length)continue;
@@ -623,19 +623,22 @@
   if(selectors.some(sel=>Array.from(document.querySelectorAll(sel)).some(el=>el.isConnected &&
    el.getClientRects().length)))return true;
   return Array.from(document.querySelectorAll('[role="dialog"], [role="alertdialog"], form')).some(el=>
-   el.getClientRects().length>0 && !el.closest('#chatsequel-countdown') &&
+   el.getClientRects().length>0 && !el.closest('#relay-countdown,[id^="chatsequel-"]') &&
    /verify you are human|checking your browser|security verification|captcha|אמת.*אנושי/i.test((el.innerText||'').slice(0,700)) &&
    !el.closest('[class*="MarkdownRoot"],[class*="DilResponseRoot"]'));
  };
+ // Another continuation extension is enabled on this page (shared adapter in
+ // src/shared/chatgpt-ui/labels.js). Relay then holds its own automatic sends.
+ const foreignContinuationProbe=()=>window.CS3_UI_LABELS?.foreignContinuationActive?.()===true;
  const generationProbe=()=>{
   const selector='button[data-testid="stop-button"],button[data-testid*="stop" i],'+B('stop');
   const buttons=Array.from(new Set([...document.querySelectorAll(selector),...document.querySelectorAll('button[title]')])).filter(button=>
    button.isConnected && isRendered(button) && !button.disabled &&
-   !button.closest('[id^="chatsequel-"],#cs3-teacher,nav,aside,[role="dialog"]') &&
+   !button.closest('[id^="chatsequel-"],[id^="relay-"],#cs3-teacher,nav,aside,[role="dialog"]') &&
    (button.matches(selector)||window.CS3_UI_LABELS?.matchControl?.('stop',button)));
   // SmartContinue: native streaming markers on the reply itself are independent generation evidence.
   const streamingMarkers=Array.from(document.querySelectorAll('main [data-message-streaming]:not([data-message-streaming="false"]),main [data-is-streaming="true"],main .result-streaming'))
-   .filter(el=>isRendered(el)&&!el.closest('[id^="chatsequel-"],nav,aside,[role="dialog"]')).length;
+   .filter(el=>isRendered(el)&&!el.closest('[id^="chatsequel-"],[id^="relay-"],nav,aside,[role="dialog"]')).length;
   const now=Date.now();
   if(buttons.length||streamingMarkers)state.lastGenerationSeenAt=now;
   return {active:buttons.length>0 || streamingMarkers>0 || (state.lastGenerationSeenAt>0 && now-state.lastGenerationSeenAt<2500),stopControls:buttons.length,streamingMarkers,graceMs:state.lastGenerationSeenAt?Math.max(0,2500-(now-state.lastGenerationSeenAt)):0};
@@ -672,9 +675,9 @@
  // Stage 3B: deliveryProbes kept in an isolated content-world factory.
  const {deliveryErrorProbe,deliveryProbeDebug,deliveryFingerprint}=window.__CS3ContentFactories.deliveryProbes({L,isRendered,messageText,state});
  // Stage 3B: continuationSend kept in an isolated content-world factory.
- const {awaitSendConfirmation,sendText,sendExactDraftNow,sendExactDraftCore,sendResumeAtOnce,handleFailedDelivery,sendErrorContinueOnce,verifyFreshClickedSend,verifyPostClickGeneration,clearClickedProof}=window.__CS3ContentFactories.continuationSend({B,activeGeneration,generationProbe,conversation,editor,editorContext,editorValue,isForeignEditor,lifecycle,msg,runtimeAlive,signature,state,syncCountdown,continuationText,messages,messageRole,messageText,deliveryErrorProbe,deliveryFingerprint,handoffLimitProbe:(...a)=>handoffLimitProbe(...a),platformLimitBannerProbe:(...a)=>platformLimitBannerProbe(...a),renderCountdown,check:(...a)=>check(...a),prepareHandoff:(...a)=>prepareHandoff(...a)});
+ const {awaitSendConfirmation,sendText,sendExactDraftNow,sendExactDraftCore,sendResumeAtOnce,handleFailedDelivery,sendErrorContinueOnce,verifyFreshClickedSend,verifyPostClickGeneration,clearClickedProof}=window.__CS3ContentFactories.continuationSend({foreignContinuationProbe,B,activeGeneration,generationProbe,conversation,editor,editorContext,editorValue,isForeignEditor,lifecycle,msg,runtimeAlive,signature,state,syncCountdown,continuationText,messages,messageRole,messageText,deliveryErrorProbe,deliveryFingerprint,handoffLimitProbe:(...a)=>handoffLimitProbe(...a),platformLimitBannerProbe:(...a)=>platformLimitBannerProbe(...a),renderCountdown,check:(...a)=>check(...a),prepareHandoff:(...a)=>prepareHandoff(...a)});
  // Stage 3B: autoContinue kept in an isolated content-world factory.
- const {check,closedTabReceipt}=window.__CS3ContentFactories.autoContinue({sendExactDraftCore,B,L,activeGeneration,conversation,editor,editorValue,interactiveSecurityProbe,lifecycle,msg,observeSignatureStability,perfAudit,prepareHandoff:(...a)=>prepareHandoff(...a),sameAnswer,sendText,signature,state,continuationText,stopInvalidatedContext,syncCountdown,generationProbe,terminalEvidenceProbe:(...a)=>terminalEvidenceProbe(...a),platformLimitBannerProbe:(...a)=>platformLimitBannerProbe(...a),handoffLimitProbe:(...a)=>handoffLimitProbe(...a),terminalErrorNewChatProbe:(...a)=>terminalErrorNewChatProbe(...a),deliveryErrorProbe,deliveryFingerprint,messages,messageRole,messageText,handleFailedDelivery,sendErrorContinueOnce,verifyFreshClickedSend,clearClickedProof,isRendered,terminalRecovered,countdownVisibleDeadline,nativeReplyComplete,toolbarlessTailStableMs,requestContinueNow,manualIntentFresh,completionActionFollows,recognitionStatus,evidenceAfterLastUser});
+ const {check,closedTabReceipt}=window.__CS3ContentFactories.autoContinue({foreignContinuationProbe,sendExactDraftCore,B,L,activeGeneration,conversation,editor,editorValue,interactiveSecurityProbe,lifecycle,msg,observeSignatureStability,perfAudit,prepareHandoff:(...a)=>prepareHandoff(...a),sameAnswer,sendText,signature,state,continuationText,stopInvalidatedContext,syncCountdown,generationProbe,terminalEvidenceProbe:(...a)=>terminalEvidenceProbe(...a),platformLimitBannerProbe:(...a)=>platformLimitBannerProbe(...a),handoffLimitProbe:(...a)=>handoffLimitProbe(...a),terminalErrorNewChatProbe:(...a)=>terminalErrorNewChatProbe(...a),deliveryErrorProbe,deliveryFingerprint,messages,messageRole,messageText,handleFailedDelivery,sendErrorContinueOnce,verifyFreshClickedSend,clearClickedProof,isRendered,terminalRecovered,countdownVisibleDeadline,nativeReplyComplete,toolbarlessTailStableMs,requestContinueNow,manualIntentFresh,completionActionFollows,recognitionStatus,evidenceAfterLastUser});
  // Stage 3A: limit and HANDOFF probes, still evaluated only by callers.
  const {assistantHandoffRequestProbe,platformLimitBannerProbe,handoffLimitProbe,terminalErrorNewChatProbe}=
    window.__CS3ContentFactories.handoffDetection({B,L,isRendered,activeGeneration:()=>activeGeneration(),messages,messageRole,messageText});
@@ -696,7 +699,7 @@
   const main=(()=>{const a=Array.from(document.querySelectorAll('main'));return a.find(m=>m.getClientRects().length>0)||a[0]||document.querySelector('[role="main"]')||null})();
   if(!main)return found;
   const candidates=Array.from(main.querySelectorAll('.whitespace-pre-wrap,[class*="MarkdownRoot"],[class*="DilResponseRoot"]'))
-   .filter(el=>isRendered(el)&&!el.closest('form,[role="dialog"],#chatsequel-countdown,#chatsequel-handoff-automatic'))
+   .filter(el=>isRendered(el)&&!el.closest('form,[role="dialog"],#relay-countdown,[id^="chatsequel-"],#relay-handoff-automatic'))
    .filter(el=>el.matches('.whitespace-pre-wrap')?!el.closest('[class*="MarkdownRoot"],[class*="DilResponseRoot"]'):
       !el.parentElement?.closest('[class*="MarkdownRoot"],[class*="DilResponseRoot"]'))
    .map(el=>({role:el.matches('.whitespace-pre-wrap')?'User':'Assistant',text:handoffExcerptText(el)}))
@@ -762,8 +765,8 @@
  // their mutations so they cannot repeatedly trigger a full transcript scan.
  const extensionOwnedMutation=record=>{
   const el=record.target?.nodeType===1?record.target:record.target?.parentElement;
-  const owned='#chatsequel-countdown,#chatsequel-handoff-automatic,#chatsequel-status-badge,'+
-   '#chatsequel-handoff-countdown,#chatsequel-prior-handoff-notice,'+
+  const owned='#relay-countdown,#relay-handoff-automatic,#relay-status-badge,'+
+   '#relay-handoff-countdown,#relay-prior-handoff-notice,'+
    '#chatsequel-teach-button,#cs3-teacher,.cs3-graphic-tooltip';
   if(el?.closest?.(owned))return true;
   // A top-level append/remove has document/body as target. Suppress it only
@@ -789,7 +792,7 @@
   },wait);
  });
  lifecycle.observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true});
- lifecycle.onInput=event=>{if(!runtimeAlive())return;if(!event.target?.closest?.('#chatsequel-countdown') && (event.target===editor()||editor()?.contains(event.target))){
+ lifecycle.onInput=event=>{if(!runtimeAlive())return;if(!event.target?.closest?.('#relay-countdown') && (event.target===editor()||editor()?.contains(event.target))){
   if(event.isTrusted && window.__CS3_OWNED_CONTINUATION_DRAFT?.phase!=='inserting'){
    state.lastTrustedComposerInputAt=Date.now();
    // Do not allow a user-edited phrase to retain a persisted extension marker.

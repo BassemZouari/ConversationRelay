@@ -35,7 +35,7 @@
   }
   return 2800;
  }
- const bubbleId='chatsequel-handoff-automatic';
+ const bubbleId='relay-handoff-automatic';
  let conflictConfirmLayer=null,conflictRecoveryBusy=false,conflictConfirmCleanup=null;
  function closeConflictConfirm(){
   if(conflictConfirmCleanup){const c=conflictConfirmCleanup;conflictConfirmCleanup=null;try{c()}catch(_e){}}
@@ -68,17 +68,17 @@
     closeConflictConfirm();
     const layer=document.createElement('div');
     conflictConfirmLayer=layer;
-    layer.id='chatsequel-handoff-conflict-confirm';
+    layer.id='relay-handoff-conflict-confirm';
     layer.setAttribute('role','alertdialog');layer.setAttribute('aria-modal','true');
-    layer.setAttribute('aria-labelledby','chatsequel-conflict-title');
-    layer.setAttribute('aria-describedby','chatsequel-conflict-desc');
+    layer.setAttribute('aria-labelledby','relay-conflict-title');
+    layer.setAttribute('aria-describedby','relay-conflict-desc');
     layer.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.68);display:grid;place-items:center;padding:16px;box-sizing:border-box;font:14px/1.55 system-ui,-apple-system,Segoe UI,sans-serif';
     const panel=document.createElement('div');panel.tabIndex=-1;
     panel.style.cssText='width:min(440px,100%);box-sizing:border-box;max-height:80vh;overflow:auto;border-radius:16px;padding:20px;background:#20242c;color:#fff;box-shadow:0 18px 60px rgba(0,0,0,.55);text-align:start;outline:none';
-    const heading=document.createElement('strong');heading.id='chatsequel-conflict-title';
+    const heading=document.createElement('strong');heading.id='relay-conflict-title';
     heading.style.cssText='font-size:16px;display:block;margin-bottom:9px';
     heading.textContent=window.CS3_I18N?.t('Save existing draft & continue')||'Save existing draft & continue';
-    const expl=document.createElement('p');expl.id='chatsequel-conflict-desc';expl.style.cssText='margin:0 0 16px;white-space:normal';
+    const expl=document.createElement('p');expl.id='relay-conflict-desc';expl.style.cssText='margin:0 0 16px;white-space:normal';
     // Describe the pending action, not a HANDOFF draft that has not yet been written.
     // The existing draft is not discarded: it is saved locally BEFORE replacement.
     expl.textContent=window.CS3_I18N?.language==='he'
@@ -167,20 +167,20 @@
  // chat / handoff draft page. That page sets a global overlay-hiding flag.
  // The independent HANDOFF agent may still show its fallback, but ONLY after
  // positively hit-testing the real composer (never through a modal/lightbox).
- const FALLBACK_VERIFIED_ATTR='data-chatsequel-handoff-fallback-verified';
+ const FALLBACK_VERIFIED_ATTR='data-relay-handoff-fallback-verified';
  const fallbackVisibilityCSS=document.createElement('style');
- fallbackVisibilityCSS.textContent=`html[data-chatsequel-composer-covered="true"][${FALLBACK_VERIFIED_ATTR}="true"] #chatsequel-handoff-automatic{
+ fallbackVisibilityCSS.textContent=`html[data-relay-composer-covered="true"][${FALLBACK_VERIFIED_ATTR}="true"] #relay-handoff-automatic{
    visibility:visible!important;opacity:1!important;pointer-events:auto!important;
  }`;
  (document.head||document.documentElement).appendChild(fallbackVisibilityCSS);
  function nativeComposerMenuOpen(form){
   if(!form?.isConnected)return false;
   for(const trigger of form.querySelectorAll('button[aria-expanded="true"],button[data-state="open"][aria-haspopup]')){
-   if(!trigger.closest('[id^="chatsequel-"]')&&visible(trigger))return true;
+   if(!trigger.closest('[id^="chatsequel-"],[id^="relay-"]')&&visible(trigger))return true;
   }
   const r=form.getBoundingClientRect();
   for(const menu of document.querySelectorAll('[role="menu"],[role="listbox"],[data-radix-popper-content-wrapper],[data-slot="dropdown-menu-content"],[data-testid*="attachment-menu"]')){
-   if(menu.closest('[id^="chatsequel-"]')||!visible(menu))continue;
+   if(menu.closest('[id^="chatsequel-"],[id^="relay-"]')||!visible(menu))continue;
    const m=menu.getBoundingClientRect();
    if(m.width>80&&m.height>40&&m.bottom>=r.top-28&&m.top<=r.bottom+24&&m.right>=r.left-20&&m.left<=r.right+20)return true;
   }
@@ -318,13 +318,13 @@
  function nativeGenerationActive(){
   const stopButtons=[...document.querySelectorAll(UI('stop')+',button[data-testid="stop-button"]')];
   return stopButtons.some(btn=>visible(btn)&&
-   !btn.closest('[id^="chatsequel-"],.cs3-notice-row,[data-cs3-no-tooltip],nav,aside,[role="dialog"]')&&
+   !btn.closest('[id^="chatsequel-"],[id^="relay-"],.cs3-notice-row,[data-cs3-no-tooltip],nav,aside,[role="dialog"]')&&
    (btn.closest('form')||btn.getAttribute('data-testid')==='stop-button')&&
    (btn.getAttribute('data-testid')==='stop-button'||window.CS3_UI_LABELS?.matchControl?.('stop',btn)===true));
  }
  function composer(){
   const candidates=[...document.querySelectorAll('form [contenteditable="true"][role="textbox"],form [contenteditable="true"][aria-label],form textarea,#prompt-textarea,[data-testid="prompt-textarea"],[contenteditable="true"][aria-label="Ask ChatGPT"]')];
-  return candidates.find(e=>visible(e)&&!e.closest('[class*="MarkdownRoot"],[class*="DilResponseRoot"],#chatsequel-handoff-automatic,[role="dialog"]'))||null;
+  return candidates.find(e=>visible(e)&&!e.closest('[class*="MarkdownRoot"],[class*="DilResponseRoot"],#relay-handoff-automatic,[id^="chatsequel-"],[role="dialog"]'))||null;
  }
  const value=el=>el?.tagName==='TEXTAREA'?el.value:(el?.innerText||el?.textContent||'');
  // v2.4.40: ChatGPT's redesigned composer (Chat/Work switch) can render the
@@ -345,7 +345,7 @@
   return scopes;
  }
  function isNativeSendControl(btn){
-  if(!btn||btn.closest('[id^="chatsequel-"],.cs3-notice-row,[data-cs3-no-tooltip],[role="dialog"]'))return false;
+  if(!btn||btn.closest('[id^="chatsequel-"],[id^="relay-"],.cs3-notice-row,[data-cs3-no-tooltip],[role="dialog"]'))return false;
   const testid=String(btn.getAttribute('data-testid')||'');
   if(/voice|dictat|stop|attach|plus/i.test(testid))return false;
   if(testid==='send-button'||/^send(?:-|$)/i.test(testid))return true;
@@ -418,7 +418,7 @@
   // handoff draft. The /c/ URL guard above remains the primary safety fence.
   if(nativeGenerationActive())return false;
   return !Array.from(main.querySelectorAll(UI('copyMessage')+','+UI('editMessage')+','+UI('readAloud')+',[data-message-author-role],[data-testid^="conversation-turn"]'))
-   .some(e=>visible(e)&&!e.closest('form,[role="dialog"],#chatsequel-handoff-automatic'));
+   .some(e=>visible(e)&&!e.closest('form,[role="dialog"],#relay-handoff-automatic,[id^="chatsequel-"]'));
  }
  function insertTextIntoEditor(editor,text,replaceExisting=false){
   editor.focus();
@@ -571,7 +571,7 @@ let attachmentAttempt=__persist.attachmentAttempt||null;
    for(const node of scope.querySelectorAll('[title],[aria-label],span,div,p,button')){
     const outsideForm=!form.contains(node);
     if(outsideForm&&scope!==adjacentScope)continue;
-    if(editor?.contains(node)||node.closest('[id^="chatsequel-"]'))continue;
+    if(editor?.contains(node)||node.closest('[id^="chatsequel-"],[id^="relay-"]'))continue;
     const labels=[node.getAttribute('title'),node.getAttribute('aria-label'),
      node.textContent&&node.textContent.length<=file.name.length+64?node.textContent:null]
      .filter(Boolean).map(v=>String(v).trim());
@@ -787,7 +787,7 @@ let attachmentAttempt=__persist.attachmentAttempt||null;
     for(const scope of [form,adjacent]){
      if(!scope)continue;
      for(const node of scope.querySelectorAll('span,div,p,button,[title],[aria-label]')){
-      if(ed?.contains(node)||node.closest('[id^="chatsequel-"]')||
+      if(ed?.contains(node)||node.closest('[id^="chatsequel-"],[id^="relay-"]')||
          node.closest('[data-message-author-role]'))continue;
       if(!node.isConnected||!node.getClientRects().length)continue;
       const labels=[node.getAttribute('title'),node.getAttribute('aria-label'),
@@ -889,7 +889,7 @@ let attachmentAttempt=__persist.attachmentAttempt||null;
   // Reuse native upload controls only. A hidden input is normal, but it must
   // belong to this composer or have a unique explicit native upload label.
   // Do not guess among page-global image/avatar upload controls.
-  const eligible=input=>input.isConnected&&!input.disabled&&!input.closest('[id^="chatsequel-"]')&&
+  const eligible=input=>input.isConnected&&!input.disabled&&!input.closest('[id^="chatsequel-"],[id^="relay-"]')&&
    (!input.accept||!/(?:image\/|video\/)/i.test(input.accept)||
     /(?:\.pdf|\.docx|\.txt|\.md|application\/|text\/)/i.test(input.accept));
   const nativeInputs=()=>[...document.querySelectorAll('input[type="file"]')].filter(eligible);
@@ -905,17 +905,17 @@ let attachmentAttempt=__persist.attachmentAttempt||null;
    // composer attachment menu is open. Reject other dialogs and ambiguity.
    const foreignModal=[...document.querySelectorAll('dialog,[role="dialog"],[role="alertdialog"]')]
     .some(node=>node.isConnected&&node.getClientRects().length>0&&
-     !node.contains(form)&&!node.closest('[id^="chatsequel-"]'));
+     !node.contains(form)&&!node.closest('[id^="chatsequel-"],[id^="relay-"]'));
    const composerAttachmentMenu=[...form.querySelectorAll(
     'button[aria-expanded="true"],button[data-state="open"]')].filter(button=>
-    button.isConnected&&!button.closest('[id^="chatsequel-"]')&&
+    button.isConnected&&!button.closest('[id^="chatsequel-"],[id^="relay-"]')&&
     (/^(?:add files and more|add photos and files|attach files|add files|more options)$/i.test(
      String(button.getAttribute('aria-label')||button.getAttribute('title')||'').trim())||
      /^(?:composer-plus-btn|composer-add-button|composer-attachment-button)$/.test(
       button.getAttribute('data-testid')||'')));
    if(inputs.length===1&&!foreignModal&&composerAttachmentMenu.length===1&&
       nativeComposerMenuOpen(form)&&
-      !inputs[0].closest('[data-testid*="avatar"],[data-testid*="profile"],[id^="chatsequel-"]'))
+      !inputs[0].closest('[data-testid*="avatar"],[data-testid*="profile"],[id^="chatsequel-"],[id^="relay-"]'))
     return {input:inputs[0]};
    return {error:inputs.length?'multiple-upload-inputs-ambiguous':'native-upload-input-unavailable'};
   };
@@ -925,7 +925,7 @@ let attachmentAttempt=__persist.attachmentAttempt||null;
    // Open only the unique native composer menu; NEVER click a file-picker
    // menu item or invoke showPicker() (which would open an OS dialog).
    const addButtons=[...form.querySelectorAll('button')].filter(button=>
-    button.isConnected&&!button.disabled&&!button.closest('[id^="chatsequel-"]')&&(
+    button.isConnected&&!button.disabled&&!button.closest('[id^="chatsequel-"],[id^="relay-"]')&&(
     /^(?:add files and more|add photos and files|attach files|add files|more options)$/i.test(
      String(button.getAttribute('aria-label')||button.getAttribute('title')||'').trim())||
      /^(?:composer-plus-btn|composer-add-button|composer-attachment-button)$/.test(button.getAttribute('data-testid')||'')));
@@ -1021,7 +1021,7 @@ let attachmentAttempt=__persist.attachmentAttempt||null;
   const normalizeLabel=el=>String(el.getAttribute('aria-label')||el.innerText||el.textContent||'')
    .replace(/\s+/g,' ').trim().toLowerCase();
   const all=[...document.querySelectorAll('button,[role="tab"],[role="radio"]')]
-   .filter(el=>visibleControl(el)&&!el.closest('[id^="chatsequel-"],'+
+   .filter(el=>visibleControl(el)&&!el.closest('[id^="chatsequel-"],[id^="relay-"],'+
     '[data-message-author-role],[data-testid*="conversation-turn"],aside,nav,[role="dialog"],'+
     '[role="menu"],[role="listbox"],form [data-cs3-no-tooltip]'))
    .filter(el=>['chat','work'].includes(normalizeLabel(el)));
@@ -1098,7 +1098,7 @@ let attachmentAttempt=__persist.attachmentAttempt||null;
  // Record the exact post-insertion editor bytes, not merely its recognizable
  // prefix. A matching fresh transfer + prompt hash + editor hash is proof that
  // the draft is unchanged; no arbitrary draft can pass this gate.
- const OWNED_DRAFT_KEY='cs3-handoff-owned-draft-v1';
+ const OWNED_DRAFT_KEY='relay-handoff-owned-draft-v1';
  async function recordOwnedDraft(editor,prompt,transferId){
   try{
    const actual=value(editor);
@@ -1273,6 +1273,10 @@ let attachmentAttempt=__persist.attachmentAttempt||null;
   sendPending=true;
   try{
   if(securityBarrier())return {ok:false,error:'security-verification-required',preAuthorization:true};
+  // Another continuation extension is enabled in this tab. Refuse before the
+  // one-use authorization so the worker can wait and rearm; nothing is clicked.
+  if(window.CS3_UI_LABELS?.foreignContinuationActive?.()===true)
+   return {ok:false,error:'foreign-continuation-extension',preAuthorization:true};
   // Verify mode BEFORE Send authorization.
   if(!verifiedTransferTargetMode(transferId).ok)
    return {ok:false,error:'handoff-chat-mode-not-verified',preAuthorization:true,detail:'mode:'+(verifiedTransferTargetMode(transferId).error||'unknown')};
@@ -1384,19 +1388,19 @@ let attachmentAttempt=__persist.attachmentAttempt||null;
    root.style.top=Math.max(8,Math.min(innerHeight-root.offsetHeight-8,innerHeight-root.offsetHeight-18))+'px';
    lastDisplayReason='verified-target-viewport-anchor';return true;
   }
-  const badge=document.getElementById('chatsequel-status-badge');
+  const badge=document.getElementById('relay-status-badge');
   const badgeRect=badge?.getBoundingClientRect();
   const badgeStyle=badge?.isConnected?getComputedStyle(badge):null;
   const badgeVisible=!!(badgeRect?.width&&badgeRect?.height&&badgeRect.right<innerWidth&&badgeRect.bottom<innerHeight&&
     badgeStyle?.display!=='none'&&badgeStyle?.visibility==='visible'&&Number(badgeStyle?.opacity)>0.5&&
-    document.documentElement.getAttribute('data-chatsequel-composer-covered')!=='true');
+    document.documentElement.getAttribute('data-relay-composer-covered')!=='true');
   const margin=8,gap=8;
   const leftBoundary=Math.max(margin,hostRect.left);
   const rightBoundary=Math.min(window.innerWidth-margin,hostRect.right);
   if(badgeVisible){
    // Identical placement rule for the fallback HANDOFF brown notice.
    const positioned=window.CS3_UNIFIED_NOTICE.besideBadge(root,badgeRect,rightBoundary,
-    {gap,margin,anchorName:'--chatsequel-status-pill'});
+    {gap,margin,anchorName:'--relay-status-pill'});
    if(positioned.ok){lastDisplayReason='beside-visible-badge';return true;}
    // Never hide the ONLY HANDOFF countdown just because the regular badge
    // has insufficient room for a notice. Use the independent form anchor.
@@ -1446,13 +1450,13 @@ let attachmentAttempt=__persist.attachmentAttempt||null;
   // The persistent Conversation Relay badge owns the compact, in-row 30s/15s timer.
   // Keep this agent active for HANDOFF writing/sending, but avoid a second
   // floating countdown/card when the badge's timer is available.
-  const compact=document.getElementById('chatsequel-handoff-countdown');
+  const compact=document.getElementById('relay-handoff-countdown');
   const compactStyle=compact?.isConnected?getComputedStyle(compact):null;
   const compactRect=compact?.getBoundingClientRect();
   // Existence alone is not visibility: the primary owner may be OFF, faded,
   // covered by a modal, or suppressed by the notice arbiter. When hidden,
   // the agent must own the target's 15-second fallback instead of vanishing.
-  const primaryBadge=document.getElementById('chatsequel-status-badge');
+  const primaryBadge=document.getElementById('relay-status-badge');
   const primaryBadgeCss=primaryBadge?.isConnected?getComputedStyle(primaryBadge):null;
   const primaryBadgeRect=primaryBadge?.getBoundingClientRect();
   // A fixed badge can retain positive geometry and computed visibility
@@ -1471,7 +1475,7 @@ let attachmentAttempt=__persist.attachmentAttempt||null;
    window.CS3_UNIFIED_NOTICE?.surfaceReachable?.(compact)===true&&
    compactStyle?.display!=='none'&&compactStyle?.visibility==='visible'&&
    Number(compactStyle?.opacity)>0.05&&compact.dataset.cs3Suppressed!=='true'&&
-   document.documentElement.getAttribute('data-chatsequel-composer-covered')!=='true';
+   document.documentElement.getAttribute('data-relay-composer-covered')!=='true';
   if(['wait-foreground','wait-open','wait-send','paused'].includes(h.phase)&&compactIsVisible){
    if(root)showRoot(false);
    return;
@@ -1480,7 +1484,7 @@ let attachmentAttempt=__persist.attachmentAttempt||null;
   root.dataset.cs3TransferId=String(h.transferId||'');
   // When a failed HANDOFF coexists with a verified delivery failure, let the
   // in-place Retry bubble take this position; retain the failure in the popup.
-  const recovery=document.getElementById('chatsequel-countdown');
+  const recovery=document.getElementById('relay-countdown');
   if(h.phase==='failed'&&recovery?.dataset.csDeliveryRecovery==='true'&&
      getComputedStyle(recovery).visibility!=='hidden'){
    showRoot(false);return;

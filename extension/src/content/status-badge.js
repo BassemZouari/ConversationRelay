@@ -9,58 +9,58 @@
 'use strict';
 try{window.__csStatusBadgeCleanup?.()}catch(_e){}
 for(const id of [
-'chatsequel-status-badge',
-'chatsequel-handoff-countdown',
-'chatsequel-resume-at-countdown',
-'chatsequel-pause-notice',
-'chatsequel-prior-handoff-notice',
+'relay-status-badge',
+'relay-handoff-countdown',
+'relay-resume-at-countdown',
+'relay-pause-notice',
+'relay-prior-handoff-notice',
 ]){
 for(const orphan of document.querySelectorAll('[id="'+id+'"]'))orphan.remove();
 }
-const MODAL_VISIBILITY_STYLE_ID='chatsequel-composer-visibility-style';
+const MODAL_VISIBILITY_STYLE_ID='relay-composer-visibility-style';
 for(const old of document.querySelectorAll('[id="'+MODAL_VISIBILITY_STYLE_ID+'"]'))old.remove();
-document.documentElement.removeAttribute('data-chatsequel-composer-covered');
+document.documentElement.removeAttribute('data-relay-composer-covered');
 const modalVisibilityStyle=document.createElement('style');
 modalVisibilityStyle.id=MODAL_VISIBILITY_STYLE_ID;
 modalVisibilityStyle.textContent=`
 :is(
-#chatsequel-status-badge,
-#chatsequel-countdown,
-#chatsequel-handoff-automatic,
-#chatsequel-handoff-countdown,
-#chatsequel-resume-at-countdown,
-#chatsequel-pause-notice,
-#chatsequel-prior-handoff-notice
+#relay-status-badge,
+#relay-countdown,
+#relay-handoff-automatic,
+#relay-handoff-countdown,
+#relay-resume-at-countdown,
+#relay-pause-notice,
+#relay-prior-handoff-notice
 ) {transition:opacity 180ms ease,transform 180ms ease,visibility 180ms linear!important;}
-html[data-chatsequel-composer-covered="true"] :is(
-#chatsequel-status-badge,
-#chatsequel-countdown,
-#chatsequel-handoff-automatic,
-#chatsequel-handoff-countdown,
-#chatsequel-resume-at-countdown,
-#chatsequel-pause-notice,
-#chatsequel-prior-handoff-notice
+html[data-relay-composer-covered="true"] :is(
+#relay-status-badge,
+#relay-countdown,
+#relay-handoff-automatic,
+#relay-handoff-countdown,
+#relay-resume-at-countdown,
+#relay-pause-notice,
+#relay-prior-handoff-notice
 ) {
 /* Keep visibility unchanged until opacity reaches zero: immediate
 visibility:hidden would bypass the requested fade-out entirely. */
 opacity:0!important;transform:translateY(4px)!important;
 pointer-events:none!important;
 }
-html[data-chatsequel-blocker-active="true"] #chatsequel-countdown,
-html[data-chatsequel-draft-notice="true"] #chatsequel-countdown:not([data-cs-delivery-recovery="true"])
+html[data-relay-blocker-active="true"] #relay-countdown,
+html[data-relay-draft-notice="true"] #relay-countdown:not([data-cs-delivery-recovery="true"])
 {visibility:hidden!important;opacity:0!important;pointer-events:none!important;}
 @media (prefers-reduced-motion:reduce){
-:is(#chatsequel-status-badge,#chatsequel-countdown,
-#chatsequel-handoff-automatic,#chatsequel-handoff-countdown,
-#chatsequel-resume-at-countdown,#chatsequel-pause-notice,
-#chatsequel-prior-handoff-notice){transition:none!important;}
+:is(#relay-status-badge,#relay-countdown,
+#relay-handoff-automatic,#relay-handoff-countdown,
+#relay-resume-at-countdown,#relay-pause-notice,
+#relay-prior-handoff-notice){transition:none!important;}
 }`;
 (document.head||document.documentElement).appendChild(modalVisibilityStyle);
 function setComposerCovered(covered){
-if(covered)document.documentElement.setAttribute('data-chatsequel-composer-covered','true');
-else document.documentElement.removeAttribute('data-chatsequel-composer-covered');
+if(covered)document.documentElement.setAttribute('data-relay-composer-covered','true');
+else document.documentElement.removeAttribute('data-relay-composer-covered');
 }
-const ID='chatsequel-status-badge';
+const ID='relay-status-badge';
 const localize=()=>window.CS3_I18N?.localizeRoot(document.getElementById(ID));
 const badgeText=value=>window.CS3_I18N?.t(value)||value;
 function cs3SendPageMessage(payload){
@@ -83,8 +83,8 @@ const HANDOFF_STATUS_GRACE_MS=45000;
 let lastGenerationSeen={conversation:'',at:0};
 let activeComposerEditor=null,hasDraftInComposer=false,manualDraftRefresh=null;
 let priorHandoffBlocker=null,priorHandoffNotice=null,lastComposerRect=null,obstacleCacheAt=0,obstacleCache=[];
-const COMPOSER_ANCHOR='--chatsequel-composer-form';
-const CHIP_ANCHOR='--chatsequel-status-pill'; // One vertical CSS reference for brown, green and teaching controls.
+const COMPOSER_ANCHOR='--relay-composer-form';
+const CHIP_ANCHOR='--relay-status-pill'; // One vertical CSS reference for brown, green and teaching controls.
 const cssAnchorsSupported=!!(window.CSS?.supports?.('anchor-name: '+COMPOSER_ANCHOR)&&
 window.CSS?.supports?.('top: anchor(top)')&&window.CSS?.supports?.('position-anchor: '+COMPOSER_ANCHOR));
 let anchoredForm=null,originalAnchorValue='',originalAnchorPriority='';
@@ -100,7 +100,7 @@ return (['wait-foreground','wait-open'].includes(phase)&&handoffRole==='source')
 }
 function makeHandoffPill(){
 if(handoffPill?.isConnected)return;
-handoffPill=document.createElement('div');handoffPill.id='chatsequel-handoff-countdown';handoffPill.classList.add('cs3-notice-row');handoffPill.setAttribute('data-cs3-no-tooltip','');
+handoffPill=document.createElement('div');handoffPill.id='relay-handoff-countdown';handoffPill.classList.add('cs3-notice-row');handoffPill.setAttribute('data-cs3-no-tooltip','');
 handoffPill.style.cssText=BROWN_PILL_STYLE;
 handoffText=document.createElement('button');handoffText.type='button';handoffText.classList.add('cs3-notice-caption');
 handoffText.style.cssText='border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:6px;';
@@ -153,7 +153,7 @@ const cs=getComputedStyle(el);return cs.display!=='none'&&cs.visibility!=='hidde
 function makePriorHandoffNotice(){
 if(priorHandoffNotice?.isConnected)return;
 priorHandoffNotice=document.createElement('button');
-priorHandoffNotice.id='chatsequel-prior-handoff-notice';priorHandoffNotice.setAttribute('data-cs3-no-tooltip','');
+priorHandoffNotice.id='relay-prior-handoff-notice';priorHandoffNotice.setAttribute('data-cs3-no-tooltip','');
 priorHandoffNotice.type='button';
 priorHandoffNotice.style.cssText='position:fixed;z-index:2147483002;display:block;box-sizing:border-box;border:1px solid #4b5d72;border-radius:999px;background:#283545;color:#fff;padding:6px 11px;font:600 12px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;max-width:calc(100vw - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(6px);transition:opacity .22s ease,transform .22s ease,visibility 0s linear .22s;';
 priorHandoffNotice.addEventListener('click',async event=>{
@@ -181,7 +181,7 @@ if(now-obstacleCacheAt<350)return obstacleCache;
 obstacleCacheAt=now;
 const found=new Set();
 const add=element=>{
-if(!element?.isConnected||element.closest('[id^="chatsequel-"],#cs3-teacher'))return;
+if(!element?.isConnected||element.closest('[id^="chatsequel-"],[id^="relay-"],#cs3-teacher'))return;
 const css=getComputedStyle(element),r=element.getBoundingClientRect();
 if(css.display==='none'||css.visibility==='hidden'||css.opacity==='0'||r.width<80||r.height<18||r.height>220)return;
 found.add(element);
@@ -201,7 +201,7 @@ obstacleCache=[...found].map(el=>el.getBoundingClientRect());
 return obstacleCache;
 }
 function transientNoticeVisible(){
-return ['chatsequel-countdown','chatsequel-handoff-automatic','chatsequel-handoff-countdown','chatsequel-pause-notice']
+return ['relay-countdown','relay-handoff-automatic','relay-handoff-countdown','relay-pause-notice']
 .some(id=>visibleEl(document.getElementById(id)));
 }
 function renderPriorHandoff(){
@@ -336,7 +336,7 @@ function makeResumeAtNotice(){
 if(resumeAtNotice?.isConnected)return;
 const ui=window.CS3_UNIFIED_NOTICE;
 resumeAtNotice=document.createElement('div');
-resumeAtNotice.id='chatsequel-resume-at-countdown';
+resumeAtNotice.id='relay-resume-at-countdown';
 resumeAtNotice.className='cs3-notice-row';
 resumeAtNotice.setAttribute('data-cs3-no-tooltip','');
 resumeAtNotice.setAttribute('role','timer');
@@ -427,13 +427,13 @@ window.CS3_UNIFIED_NOTICE?.requestReconcile?.();
 if(show)placeBrownNotice(pauseNotice);
 window.CS3_UNIFIED_NOTICE?.requestReconcile?.();
 const realBlocker=show&&pauseNotice?.dataset.noticeTone!=='information';
-document.documentElement.toggleAttribute('data-chatsequel-draft-notice',realBlocker&&hasDraftInComposer);
-document.documentElement.toggleAttribute('data-chatsequel-blocker-active',realBlocker);
+document.documentElement.toggleAttribute('data-relay-draft-notice',realBlocker&&hasDraftInComposer);
+document.documentElement.toggleAttribute('data-relay-blocker-active',realBlocker);
 }
 function makePauseNotice(){
 if(pauseNotice?.isConnected)return;
 const ui=window.CS3_UNIFIED_NOTICE;
-pauseNotice=document.createElement('div');pauseNotice.id='chatsequel-pause-notice';
+pauseNotice=document.createElement('div');pauseNotice.id='relay-pause-notice';
 pauseNotice.className='cs3-notice-row';pauseNotice.setAttribute('data-cs3-no-tooltip','');
 pauseNotice.setAttribute('role','status');pauseNotice.setAttribute('aria-live','polite');
 pauseNotice.style.cssText=BROWN_PILL_STYLE;
@@ -497,7 +497,7 @@ return text.replace(/\.\s*\./g,'.');
 
 function renderBlockerNotice(){
 const reason=deriveBlocker();
-const ownCountdown=document.getElementById('chatsequel-countdown');
+const ownCountdown=document.getElementById('relay-countdown');
 if(reason?.reason==='response-changed'&&ownCountdown?.isConnected&&
 ownCountdown.style.visibility==='visible'){
 lastBlockerReason='';showPauseNotice(false);return;
@@ -630,9 +630,9 @@ window.visualViewport?.removeEventListener('resize',onLayoutEvent);
 window.visualViewport?.removeEventListener('scroll',onScroll);
 clearComposerAnchor();
 setComposerCovered(false);
-document.documentElement.removeAttribute('data-chatsequel-tab-paused');
-document.documentElement.removeAttribute('data-chatsequel-draft-notice');
-document.documentElement.removeAttribute('data-chatsequel-blocker-active');
+document.documentElement.removeAttribute('data-relay-tab-paused');
+document.documentElement.removeAttribute('data-relay-draft-notice');
+document.documentElement.removeAttribute('data-relay-blocker-active');
 clearTimeout(manualDraftRefresh);
 modalVisibilityStyle.remove();
 try{chrome.runtime.onMessage.removeListener(onBadgePing)}catch(_e){}
@@ -662,7 +662,7 @@ function create(){
 if(node?.isConnected)return;
 node=document.createElement('button');node.id=ID;node.type='button';
 node.setAttribute('data-cs3-no-tooltip','');node.dir='ltr';
-node.style.cssText='anchor-name:--chatsequel-status-pill;position:fixed;z-index:2147483001;display:grid;grid-template-columns:max-content;align-items:center;padding:0;border:0;border-radius:999px;background:transparent;color:white;font:650 13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.17);height:30px;box-sizing:border-box;white-space:nowrap;cursor:pointer;user-select:none;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(6px);transition:opacity .22s ease,transform .22s ease,visibility 0s linear .22s;';
+node.style.cssText='anchor-name:--relay-status-pill;position:fixed;z-index:2147483001;display:grid;grid-template-columns:max-content;align-items:center;padding:0;border:0;border-radius:999px;background:transparent;color:white;font:650 13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.17);height:30px;box-sizing:border-box;white-space:nowrap;cursor:pointer;user-select:none;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(6px);transition:opacity .22s ease,transform .22s ease,visibility 0s linear .22s;';
 onLayer=makeLayer(true);offLayer=makeLayer(false);
 onLayer.style.opacity='0';offLayer.style.opacity='0';
 node.append(onLayer,offLayer);
@@ -680,8 +680,8 @@ const foreignComposerSelector='nav,aside,[role="dialog"],[role="alertdialog"],'+
 '[data-testid="chatgpt-writing-block"],[class*="WritingBlock"],'+
 '[class*="writing-block"],[class*="DilResponseRoot"],'+
 '[class*="DilRenderer"],[class*="MarkdownRoot"],'+
-'[class*="PortalBoundary-"],#chatsequel-countdown,'+
-'#chatsequel-handoff-automatic,#chatsequel-handoff-countdown';
+'[class*="PortalBoundary-"],#relay-countdown,'+
+'#relay-handoff-automatic,#relay-handoff-countdown';
 const composerEditorSelector='#prompt-textarea,[data-testid="prompt-textarea"],'+
 '[contenteditable="true"][role="textbox"],'+
 '[contenteditable="true"][data-lexical-editor="true"],'+
@@ -692,7 +692,7 @@ return r.width>0&&r.height>0&&cs.visibility!=='hidden'&&cs.display!=='none'};
 function composerInForeground(editor,form){
 if(!editor?.isConnected||!form?.isConnected)return false;
 for(const modal of document.querySelectorAll('dialog:modal,[role="dialog"][aria-modal="true"],[role="alertdialog"][aria-modal="true"]')){
-if(form.contains(modal)||modal.contains(form)||modal.closest('#cs3-teacher,#chatsequel-handoff-automatic'))continue;
+if(form.contains(modal)||modal.contains(form)||modal.closest('#cs3-teacher,#relay-handoff-automatic,[id^="chatsequel-"]'))continue;
 const rect=modal.getBoundingClientRect(),cs=getComputedStyle(modal);
 if(rect.width>0&&rect.height>0&&cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0')return false;
 }
@@ -776,7 +776,7 @@ function onLayoutEvent(){queuePosition(120)}
 function onMonitorStatus(){if(alive&&pauseState?.enabled)renderBlockerNotice()}
 window.addEventListener('cs3:monitor-notice',onMonitorStatus);
 function onPageClick(event){
-if(event.target?.closest?.('[id^="chatsequel-"],#cs3-teacher'))return;
+if(event.target?.closest?.('[id^="chatsequel-"],[id^="relay-"],#cs3-teacher'))return;
 queuePosition(event.target?.closest?.('form')?0:80);
 }
 function onPageKey(event){if(event.key==='Escape')queuePosition(130)}
@@ -794,7 +794,7 @@ for(const modal of document.querySelectorAll(
 'dialog,[role="dialog"],[role="alertdialog"],[aria-modal="true"],'+
 '[role="menu"],[role="listbox"],[data-radix-popper-content-wrapper],'+
 'form button[aria-haspopup],form button[aria-expanded],form button[data-state]')){
-if(modal.closest('[id^="chatsequel-"],#cs3-teacher'))continue;
+if(modal.closest('[id^="chatsequel-"],[id^="relay-"],#cs3-teacher'))continue;
 modalStateObserver.observe(modal,{attributes:true,
 attributeFilter:['style','class','open','aria-hidden','aria-modal','aria-expanded','data-state']});
 }
@@ -807,11 +807,11 @@ const watch='form,[role="dialog"],[role="alertdialog"],dialog,[aria-modal="true"
 '[data-testid*="attachment-menu"],#prompt-textarea,[data-testid="prompt-textarea"],'+
 '[aria-label="Ask ChatGPT"]';
 for(const record of records){
-if(record.target?.closest?.('[id^="chatsequel-"],#cs3-teacher'))continue;
+if(record.target?.closest?.('[id^="chatsequel-"],[id^="relay-"],#cs3-teacher'))continue;
 if(record.type==='attributes')return true;
 for(const item of [...record.addedNodes,...record.removedNodes]){
 if(item.nodeType!==1)continue;
-if(item.id?.startsWith('chatsequel-')||item.id==='cs3-teacher')continue;
+if((item.id?.startsWith('chatsequel-')||item.id?.startsWith('relay-'))||item.id==='cs3-teacher')continue;
 if(item.closest?.('[class*="MarkdownRoot"],[class*="DilResponseRoot"]'))continue;
 if(item.matches?.(watch)||item.querySelector?.(watch))return true;
 }
@@ -839,7 +839,7 @@ if(!lastPositioned&&!layoutDebounce)queuePosition(80);
 // v2.4.46: the pill used to be created only AFTER the first CS3_STATE answer. When the worker is slow
 // (storage queue stall) or asleep the pill never appeared until the popup woke it. The last worker-confirmed
 // state is kept per browser tab (sessionStorage), shown at once, and corrected by the first real answer.
-const CS3_BADGE_HINT_KEY='cs3-badge-last-enabled-v1';
+const CS3_BADGE_HINT_KEY='relay-badge-last-enabled-v1';
 function cs3RememberEnabled(value){
 try{sessionStorage.setItem(CS3_BADGE_HINT_KEY,JSON.stringify({enabled:!!value,at:Date.now()}))}catch(_e){}
 try{localStorage.setItem(CS3_BADGE_HINT_KEY,JSON.stringify({enabled:!!value,at:Date.now()}))}catch(_e){}
@@ -866,8 +866,8 @@ const r=await cs3SendPageMessage({type:'CS3_STATE'});
 if(!alive)return;
 if(r?.ok&&r.state){
 pauseState=r.state;lastWorkerStateAt=Date.now();
-if(r.state.enabled&&r.state.paused)document.documentElement.setAttribute('data-chatsequel-tab-paused','true');
-else document.documentElement.removeAttribute('data-chatsequel-tab-paused');
+if(r.state.enabled&&r.state.paused)document.documentElement.setAttribute('data-relay-tab-paused','true');
+else document.documentElement.removeAttribute('data-relay-tab-paused');
 if(!r.state.paused)pauseError='';
 setEnabled(!!r.state.enabled);
 cs3RememberEnabled(!!r.state.enabled);

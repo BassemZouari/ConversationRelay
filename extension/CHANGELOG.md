@@ -1,5 +1,10 @@
 # Conversation Relay changelog
 
+## 0.2.1
+
+- Relay no longer shares page names with the store ChatSequel extension. Its chip, notices, page attributes and the records it keeps in the ChatGPT page's storage use Relay's own names. The two extensions can no longer read or change each other's elements or HANDOFF draft records.
+- While another continuation extension of the same family shows its chip as enabled in a tab, Relay holds in that tab. It starts no countdown, Retry or HANDOFF, sends nothing, and its chip shows "Held: another continuation extension is on in this tab". It continues normally once the other extension is switched off.
+
 ## 0.2.0
 
 The first stable release. It includes the 0.2.0-dev.6, 0.2.0-dev.7 and 0.2.0-dev.8 development snapshots.

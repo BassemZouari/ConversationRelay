@@ -12,7 +12,7 @@
   for(const trigger of form.querySelectorAll(
    'button[aria-expanded="true"],button[data-state="open"][aria-haspopup],'+
    '[role="button"][aria-expanded="true"],button[aria-haspopup][data-state="open"]')){
-   if(trigger.closest('[id^="chatsequel-"],#cs3-teacher'))continue;
+   if(trigger.closest('[id^="chatsequel-"],[id^="relay-"],#cs3-teacher'))continue;
    const rect=trigger.getBoundingClientRect(),style=getComputedStyle(trigger);
    if(rect.width>1&&rect.height>1&&style.display!=='none'&&style.visibility!=='hidden')return true;
   }
@@ -23,7 +23,7 @@
    '[data-slot="dropdown-menu-content"],[data-testid*="composer-menu"],'+
    '[data-testid*="attachment-menu"]';
   for(const popup of document.querySelectorAll(popupSelectors)){
-   if(popup.closest('[id^="chatsequel-"],#cs3-teacher'))continue;
+   if(popup.closest('[id^="chatsequel-"],[id^="relay-"],#cs3-teacher'))continue;
    const rect=popup.getBoundingClientRect();
    if(rect.width<90||rect.height<45||rect.bottom<composerRect.top-28||
       rect.top>composerRect.bottom+24||rect.right<composerRect.left-32||

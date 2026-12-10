@@ -19,11 +19,11 @@
    Keep Stop, Pause/Resume and Continue Now on the same horizontal line.
    When space is tight, truncate caption (not the action group). */
 .cs3-notice-row,
-#chatsequel-pause-notice,
-#chatsequel-handoff-countdown,
-#chatsequel-handoff-automatic,
-#chatsequel-countdown,
-#chatsequel-resume-at-countdown{
+#relay-pause-notice,
+#relay-handoff-countdown,
+#relay-handoff-automatic,
+#relay-countdown,
+#relay-resume-at-countdown{
  display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
  height:var(--cs3-badge-height,30px)!important;
  min-height:0!important;max-height:var(--cs3-badge-height,30px)!important;
@@ -55,11 +55,11 @@
 
 /* A stale two-line rule from a previously loaded extension stylesheet may
    have ID-specific !important declarations. Win that cascade too. */
-html body #chatsequel-countdown.cs3-notice-two-line,
-html body #chatsequel-handoff-automatic.cs3-notice-two-line,
-html body #chatsequel-handoff-countdown.cs3-notice-two-line,
-html body #chatsequel-pause-notice.cs3-notice-two-line,
-html body #chatsequel-resume-at-countdown.cs3-notice-two-line{
+html body #relay-countdown.cs3-notice-two-line,
+html body #relay-handoff-automatic.cs3-notice-two-line,
+html body #relay-handoff-countdown.cs3-notice-two-line,
+html body #relay-pause-notice.cs3-notice-two-line,
+html body #relay-resume-at-countdown.cs3-notice-two-line{
  height:var(--cs3-badge-height,30px)!important;
  max-height:var(--cs3-badge-height,30px)!important;
  min-height:0!important;
@@ -69,26 +69,26 @@ html body #chatsequel-resume-at-countdown.cs3-notice-two-line{
 /* v1.0.27 — blue, localized progress is never presented as a brown blocker.
    Progress has no faux Stop/Pause/Continue Now controls: those remain
    available through the green Conversation Relay badge / popup. */
-#chatsequel-pause-notice.cs3-notice-information{
+#relay-pause-notice.cs3-notice-information{
  background:rgba(23,70,122,.97)!important;
  border:1px solid rgba(129,193,255,.55)!important;
  color:#eaf5ff!important;
  box-shadow:0 2px 12px rgba(0,0,0,.18)!important;
 }
-#chatsequel-pause-notice.cs3-notice-information>.cs3-notice-actions{display:none!important}
-#chatsequel-pause-notice.cs3-notice-information>.cs3-notice-caption{
+#relay-pause-notice.cs3-notice-information>.cs3-notice-actions{display:none!important}
+#relay-pause-notice.cs3-notice-information>.cs3-notice-caption{
  flex:1 1 auto!important;text-align:start!important;
 }
 
 /* Notices removed by the shared arbiter remain in the DOM for their original
    owners, but cannot paint, intercept clicks, or cover another notice. */
-.cs3-notice-row[data-cs3-suppressed="true"],#chatsequel-prior-handoff-notice[data-cs3-suppressed="true"]{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+.cs3-notice-row[data-cs3-suppressed="true"],#relay-prior-handoff-notice[data-cs3-suppressed="true"]{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 
 /* An already-open tab can retain v1.0.40's injected stylesheet after an
    extension reload. It used an ID-specific !important display:none for
    Resume at's action group. Explicitly supersede that legacy rule with
    higher specificity; otherwise the new JS creates buttons that stay hidden. */
-html body #chatsequel-resume-at-countdown > .cs3-notice-actions{
+html body #relay-resume-at-countdown > .cs3-notice-actions{
  display:flex!important;
  flex-flow:row nowrap!important;
  align-items:center!important;
@@ -115,29 +115,29 @@ html body #chatsequel-resume-at-countdown > .cs3-notice-actions{
    Emphasis matches the popup: Pause or Resume is the filled primary action,
    Stop is the danger outline, Continue now is a neutral outline.
    ------------------------------------------------------------------------ */
-#chatsequel-countdown,
-#chatsequel-pause-notice,
-#chatsequel-resume-at-countdown,
-#chatsequel-handoff-countdown,
-#chatsequel-handoff-automatic,
-#chatsequel-prior-handoff-notice{
+#relay-countdown,
+#relay-pause-notice,
+#relay-resume-at-countdown,
+#relay-handoff-countdown,
+#relay-handoff-automatic,
+#relay-prior-handoff-notice{
  background:#1b1c1f!important;color:#f2f2f3!important;
  border:1px solid rgba(255,255,255,.12)!important;
  box-shadow:0 2px 10px rgba(0,0,0,.24)!important;
  font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif!important;
  font-size:13px!important;font-weight:600!important;backdrop-filter:none!important;
 }
-#chatsequel-countdown .cs3-notice-caption,
+#relay-countdown .cs3-notice-caption,
 .cs3-notice-row>.cs3-notice-caption{font-weight:600!important;font-size:13px!important;}
 /* Waiting for the user: paused, blocked, a notice, or a HANDOFF in progress. */
-#chatsequel-countdown[data-relay-tone="attention"],
-#chatsequel-pause-notice,
-#chatsequel-handoff-countdown,
-#chatsequel-handoff-automatic,
-#chatsequel-prior-handoff-notice{
+#relay-countdown[data-relay-tone="attention"],
+#relay-pause-notice,
+#relay-handoff-countdown,
+#relay-handoff-automatic,
+#relay-prior-handoff-notice{
  background:#2e2410!important;border-color:#8a6420!important;
 }
-#chatsequel-pause-notice.cs3-notice-information{
+#relay-pause-notice.cs3-notice-information{
  background:#1d2647!important;border-color:#4a5fa8!important;color:#eef1ff!important;
 }
 .cs3-notice-btn{
@@ -159,14 +159,14 @@ html body #chatsequel-resume-at-countdown > .cs3-notice-actions{
 .cs3-notice-btn[data-action="resolve"]:disabled{background:transparent!important;border-color:rgba(255,255,255,.18)!important;color:#9a9ea6!important;opacity:1!important;}
 .cs3-notice-btn:focus-visible,
 .cs3-notice-row>.cs3-notice-caption:focus-visible,
-#chatsequel-status-badge:focus-visible{outline:2px solid #ffffff!important;outline-offset:2px!important;}
+#relay-status-badge:focus-visible{outline:2px solid #ffffff!important;outline-offset:2px!important;}
 /* The status chip: Relay's accent while on, neutral while off (off is not an
    error). The label says which, so color is never the only signal. */
-#chatsequel-status-badge{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif!important;font-weight:600!important;}
-#chatsequel-status-badge>.cs3-badge-on{background:#2c4fd0!important;color:#ffffff!important;}
-#chatsequel-status-badge>.cs3-badge-off{background:#3a3c41!important;color:#ecedef!important;}
+#relay-status-badge{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif!important;font-weight:600!important;}
+#relay-status-badge>.cs3-badge-on{background:#2c4fd0!important;color:#ffffff!important;}
+#relay-status-badge>.cs3-badge-off{background:#3a3c41!important;color:#ecedef!important;}
 @media (forced-colors:active){
- #chatsequel-countdown,#chatsequel-pause-notice,#chatsequel-resume-at-countdown,#chatsequel-handoff-countdown,
- #chatsequel-handoff-automatic,#chatsequel-prior-handoff-notice,#chatsequel-status-badge>span{border:1px solid CanvasText!important;}
+ #relay-countdown,#relay-pause-notice,#relay-resume-at-countdown,#relay-handoff-countdown,
+ #relay-handoff-automatic,#relay-prior-handoff-notice,#relay-status-badge>span{border:1px solid CanvasText!important;}
  .cs3-notice-btn{border:1px solid ButtonText!important;}
 }

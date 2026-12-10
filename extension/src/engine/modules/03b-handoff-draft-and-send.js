@@ -1027,14 +1027,14 @@ async function performHandoffSend(conv){
     sendAttemptResult:(r.error==='invalid-handoff-attachment'?'invalid-attachment-before-authorization':'attachment-missing-before-authorization')+(r.detail?' ['+String(r.detail).slice(0,80)+']':'')},h.transferId);
    return;
   }
-  if(r?.preAuthorization===true&&r?.error==='security-verification-required'&&
+  if(r?.preAuthorization===true&&['security-verification-required','foreign-continuation-extension'].includes(r?.error)&&
      current?.phase==='sending'&&current.transferId===h.transferId&&
      !current.sendAuthorizedAt&&!acknowledged){
-   const due=Date.now()+10000;
+   const due=Date.now()+10000,foreign=r.error==='foreign-continuation-extension';
    const waiting=await markHandoff(conv,'sending',{
     phase:'wait-send',sendingAt:null,dueAt:due,remainingMs:10000,
-    sendOutcome:'pre-send-security-wait',deliveryStatus:'not-clicked',
-    sendAttemptResult:'security-rejected-before-authorization'},h.transferId);
+    sendOutcome:foreign?'pre-send-coexistence-wait':'pre-send-security-wait',deliveryStatus:'not-clicked',
+    sendAttemptResult:foreign?'foreign-extension-before-authorization':'security-rejected-before-authorization'},h.transferId);
    if(waiting)scheduleHandoff(waiting);
    return;
   }

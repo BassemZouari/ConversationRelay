@@ -119,7 +119,7 @@
  }
  function countdownElement(){
   if(countdownNode?.isConnected)return countdownNode;
-  countdownNode=document.createElement('div');countdownNode.id='chatsequel-countdown';countdownNode.classList.add('cs3-notice-row');countdownNode.setAttribute('data-cs3-no-tooltip','');
+  countdownNode=document.createElement('div');countdownNode.id='relay-countdown';countdownNode.classList.add('cs3-notice-row');countdownNode.setAttribute('data-cs3-no-tooltip','');
   countdownNode.style.cssText='position:fixed;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:0 10px 0 12px;height:30px;min-height:30px;box-sizing:border-box;border-radius:999px;background:rgba(48,35,40,.93);color:#fff;font:650 15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.18);direction:rtl;user-select:none;font-variant-numeric:tabular-nums;white-space:nowrap;backdrop-filter:blur(3px);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(6px);transition:opacity .22s ease,transform .22s ease,visibility 0s linear .22s';
   // The caption is status text only. Sending early is the Continue now
   // button's job alone, so no text or padding in the pill sends (WCAG 2.5.3).
@@ -334,8 +334,8 @@
    state.retryCooldownConversation===conversation()&&state.retryCooldownUntil>Date.now();
   node.dataset.csDeliveryRecovery=deliveryRecovery?'true':'false';
   node.dataset.csRetryCountdown=waitingForRetry?'true':'false';
-  const handoffOverlay=document.getElementById('chatsequel-handoff-automatic');
-  const compactHandoff=document.getElementById('chatsequel-handoff-countdown');
+  const handoffOverlay=document.getElementById('relay-handoff-automatic');
+  const compactHandoff=document.getElementById('relay-handoff-countdown');
   const visibleHandoffControl=element=>{
    if(!element?.isConnected||!element.getClientRects().length)return false;
    const css=getComputedStyle(element);
@@ -449,7 +449,7 @@
   const anchor=sendButton?.getBoundingClientRect();
   const usable=anchor && anchor.width>0 && anchor.height>0;
   const right=usable?Math.max(8,window.innerWidth-anchor.right):Math.max(8,window.innerWidth-hostRect.right);
-  const statusBadge=document.getElementById('chatsequel-status-badge');
+  const statusBadge=document.getElementById('relay-status-badge');
   const statusRect=statusBadge?.getBoundingClientRect();
   const badgeVisible=!!(statusRect?.width&&statusRect?.height&&
    getComputedStyle(statusBadge).visibility!=='hidden'&&getComputedStyle(statusBadge).opacity!=='0');
@@ -464,7 +464,7 @@
    // A two-line notice is constrained to the right of the green pill; its
    // bottom aligns with the badge instead of covering the badge/composer.
    const positioned=window.CS3_UNIFIED_NOTICE.besideBadge(node,statusRect,rightBoundary,
-    {gap,margin,anchorName:'--chatsequel-status-pill'});
+    {gap,margin,anchorName:'--relay-status-pill'});
    if(!positioned.ok){showCountdownNode(false);return;}
   }else{
    // With no visible badge, retain the original composer-only placement.

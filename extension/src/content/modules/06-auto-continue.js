@@ -3,7 +3,7 @@
 (()=>{
  window.__CS3ContentFactories=window.__CS3ContentFactories||Object.create(null);
  window.__CS3ContentFactories.autoContinue=(deps)=>{
- const {sendExactDraftCore,B,L,activeGeneration,conversation,editor,editorValue,interactiveSecurityProbe,lifecycle,msg,observeSignatureStability,perfAudit,prepareHandoff,sameAnswer,sendText,signature,state,continuationText,stopInvalidatedContext,syncCountdown,generationProbe,terminalEvidenceProbe,platformLimitBannerProbe,handoffLimitProbe,terminalErrorNewChatProbe,deliveryErrorProbe,deliveryFingerprint,messages,messageRole,messageText,handleFailedDelivery,sendErrorContinueOnce,verifyFreshClickedSend,clearClickedProof,isRendered,terminalRecovered,countdownVisibleDeadline,nativeReplyComplete,toolbarlessTailStableMs,requestContinueNow,manualIntentFresh,completionActionFollows,recognitionStatus,evidenceAfterLastUser}=deps;
+ const {foreignContinuationProbe,sendExactDraftCore,B,L,activeGeneration,conversation,editor,editorValue,interactiveSecurityProbe,lifecycle,msg,observeSignatureStability,perfAudit,prepareHandoff,sameAnswer,sendText,signature,state,continuationText,stopInvalidatedContext,syncCountdown,generationProbe,terminalEvidenceProbe,platformLimitBannerProbe,handoffLimitProbe,terminalErrorNewChatProbe,deliveryErrorProbe,deliveryFingerprint,messages,messageRole,messageText,handleFailedDelivery,sendErrorContinueOnce,verifyFreshClickedSend,clearClickedProof,isRendered,terminalRecovered,countdownVisibleDeadline,nativeReplyComplete,toolbarlessTailStableMs,requestContinueNow,manualIntentFresh,completionActionFollows,recognitionStatus,evidenceAfterLastUser}=deps;
  // A recovered terminal turn is normally held for 8 s because ChatGPT may
  // mount its reply body before its final action toolbar. If a *real*, visible
  // assistant completion action follows this exact body, the stronger evidence
@@ -27,7 +27,7 @@
   const main=(()=>{const a=Array.from(document.querySelectorAll('main'));return a.find(m=>m.getClientRects().length>0)||a[0]||document.querySelector('[role="main"]')||document.body})();
   const selectors=B('readAloud')+','+B('regenerate');
   return Array.from(main.querySelectorAll(selectors)).some(action=>
-   isRendered(action)&&!action.closest('form,nav,aside,[role="dialog"],#chatsequel-countdown,#chatsequel-handoff-automatic')&&
+   isRendered(action)&&!action.closest('form,nav,aside,[role="dialog"],#relay-countdown,[id^="chatsequel-"],#relay-handoff-automatic')&&
    !last.contains(action)&&!!(last.compareDocumentPosition(action)&Node.DOCUMENT_POSITION_FOLLOWING));
  };
  // A persisted clicked claim can outlive its content-script runtime. Recover
@@ -44,7 +44,7 @@
  // reinjection / reload cannot silently restart the one-minute safety gate.
  // Never persist prompt text; a native message id and a short fingerprint are
  // required, so repeated identical continuation phrases start new timers.
- const UNANSWERED_CLOCK_KEY='chatsequel-unanswered-native-turn-v1';
+ const UNANSWERED_CLOCK_KEY='relay-unanswered-native-turn-v1';
  const unansweredClockId=last=>{
   const nativeId=last?.getAttribute?.('data-message-id')||
    last?.closest?.('[data-message-id]')?.getAttribute?.('data-message-id')||'';
@@ -168,6 +168,16 @@
   // Never leak a previous check's progress flag into a later state.
   state.recoveryChecking=false;
   const history=messages(),last=history.at(-1);const conv=conversation();
+  // Another continuation extension is enabled on this page. Start nothing new:
+  // no countdown, claim, Retry or HANDOFF. A claim that was already clicked
+  // still runs its normal confirmation; safeToClick() refuses any new click.
+  if(foreignContinuationProbe()&&s.pending?.phase!=='clicked'){
+   // The chip explains the hold (00-badge-blocker); the countdown slot stays empty.
+   syncCountdown(null,conv);
+   state.deliveryNotice='';
+   state.sendStage='foreign-continuation-extension';
+   return;
+  }
   // SmartContinue recognition gate. An uncertain or still-empty latest reply
   // stops ALL automation in this check (sends, recovery, HANDOFF offers).
   // messages() has already truncated the history after the latest user turn,
@@ -533,7 +543,9 @@
     state.sendStage='security-retry-cooldown';return;
    }
    const input=editor(),fingerprint=deliveryFingerprint();
-   if(!input||editorValue(input).trim()||activeGeneration()||!fingerprint||s.pending){
+   // Check the other extension again right before the one-use claim: a claim
+   // cancelled after it is granted still uses up the automatic Retry.
+   if(!input||editorValue(input).trim()||activeGeneration()||!fingerprint||s.pending||foreignContinuationProbe()){
     state.securityRetryNow=null;
     state.deliveryNotice='Cloudflare: ממתין למצב בטוח של השיחה';
     state.sendStage='security-retry-blocked';return;
@@ -553,7 +565,7 @@
    }
    // Reconfirm the exact same error strip before the click; never target CAPTCHA.
    const fresh=deliveryErrorProbe();
-   if(fresh?.kind!=='security-challenge'||!fresh.retryButton?.isConnected||interactiveSecurityProbe()){
+   if(fresh?.kind!=='security-challenge'||!fresh.retryButton?.isConnected||interactiveSecurityProbe()||foreignContinuationProbe()){
     state.sendStage='security-retry-cancelled';return;
    }
    state.sendStage='security-application-retry';
@@ -757,7 +769,7 @@
    const input=editor();
    const hasVisibleRetry=Array.from(document.querySelectorAll('button,[role="button"]')).some(b=>
      isRendered(b)&&[b.innerText,b.textContent,b.getAttribute('aria-label')].some(x=>L('retry',x))&&
-     !b.closest('#chatsequel-countdown'));
+     !b.closest('#relay-countdown,[id^="chatsequel-"]'));
    const safeToOffer=elapsed>=60000 && s.count>0 && !!s.lastDone &&
      lastPrompt===continuationText(s.settings?.phrase).trim() && !!input && !editorValue(input).trim() &&
      evidence.lastUserControlPresent && evidence.visibleAssistantBodiesAfterLastUser===0 &&

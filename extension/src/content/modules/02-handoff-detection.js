@@ -56,7 +56,7 @@
  // clone, innerText is empty: preserve paragraph boundaries via textContent.
  const handoffDirectiveSegments=el=>{
   const copy=el.cloneNode(true);
-  copy.querySelectorAll('blockquote,pre,code,q,[contenteditable="true"],#chatsequel-countdown').forEach(n=>n.remove());
+  copy.querySelectorAll('blockquote,pre,code,q,[contenteditable="true"],#relay-countdown,[id^="chatsequel-"]').forEach(n=>n.remove());
   const blocks=Array.from(copy.querySelectorAll('p,li,h1,h2,h3,h4,h5,h6,[role="alert"],[role="status"]'))
    .filter(n=>!n.closest('blockquote,pre,code,q'))
    .map(n=>(n.textContent||'').replace(/\s+/g,' ').trim()).filter(Boolean);
@@ -99,7 +99,7 @@
   // assistant toolbar. Inspect all top-level bodies after the most recent user
   // copy control, not just the final DIL root. A long reply can have several.
   const bodies=Array.from(main.querySelectorAll('[class*="MarkdownRoot"],[class*="DilResponseRoot"],.markdown,.prose'))
-   .filter(el=>isRendered(el)&&!el.closest('.whitespace-pre-wrap,[class*="user-message-bubble"],[data-testid="user-message"],nav,aside,header,footer,form,[role="dialog"],[contenteditable="true"],#chatsequel-countdown')&&
+   .filter(el=>isRendered(el)&&!el.closest('.whitespace-pre-wrap,[class*="user-message-bubble"],[data-testid="user-message"],nav,aside,header,footer,form,[role="dialog"],[contenteditable="true"],#relay-countdown,[id^="chatsequel-"]')&&
     !el.parentElement?.closest('[class*="MarkdownRoot"],[class*="DilResponseRoot"],.markdown,.prose') &&
     follows(lastUser,el)&&!userControls.some(b=>follows(el,b)));
   for(const body of bodies){
@@ -117,7 +117,7 @@
   const startNew=text=>L('startNewChat',text);
   const buttons=Array.from(document.querySelectorAll('button,[role="button"]'));
   for(const button of buttons){
-   if(!visible(button)||button.disabled||button.closest('#chatsequel-countdown,[class*="MarkdownRoot"],[class*="DilResponseRoot"],.whitespace-pre-wrap,[data-testid="user-message"]'))continue;
+   if(!visible(button)||button.disabled||button.closest('#relay-countdown,[id^="chatsequel-"],[class*="MarkdownRoot"],[class*="DilResponseRoot"],.whitespace-pre-wrap,[data-testid="user-message"]'))continue;
    if(!startNew(normalized(button))&&!startNew(button.getAttribute('aria-label')||''))continue;
    let parent=button.parentElement;
    for(let depth=0;parent&&depth<9;depth++,parent=parent.parentElement){
@@ -137,7 +137,7 @@
   const shown=el=>!!el?.isConnected&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';
   const label=el=>String(el?.innerText||el?.textContent||'').replace(/\s+/g,' ').trim();
   for(const button of document.querySelectorAll('button,[role="button"]')){
-   if(!shown(button)||button.disabled||button.closest('[id^="chatsequel"],[class*="chatsequel"],[class*="MarkdownRoot"],[class*="DilResponseRoot"],.whitespace-pre-wrap,[data-testid="user-message"]'))continue;
+   if(!shown(button)||button.disabled||button.closest('[id^="chatsequel"],[id^="relay-"],[class*="chatsequel"],[class*="MarkdownRoot"],[class*="DilResponseRoot"],.whitespace-pre-wrap,[data-testid="user-message"]'))continue;
    if(!L('startNewChat',label(button))&&!L('startNewChat',button.getAttribute('aria-label')||'')&&!/^(?:start new chat|start a new chat)$/i.test(label(button)))continue;
    for(let p=button.parentElement,d=0;p&&d<6;p=p.parentElement,d++){
     if(p.matches('main,nav,aside,header,[role="main"]')||p===document.body)break;
@@ -163,7 +163,7 @@
   const nodes=Array.from(document.querySelectorAll(selectors)).slice(-50);
   for(const el of nodes){
    if(!el.isConnected||!isRendered(el))continue;
-   if(el.closest('nav,aside,#chatsequel-countdown,[class*="MarkdownRoot"],[class*="DilResponseRoot"],.whitespace-pre-wrap,[data-message-author-role],[data-testid^="conversation-turn-"],[role="textbox"],[contenteditable="true"]'))continue;
+   if(el.closest('nav,aside,#relay-countdown,[id^="chatsequel-"],[class*="MarkdownRoot"],[class*="DilResponseRoot"],.whitespace-pre-wrap,[data-message-author-role],[data-testid^="conversation-turn-"],[role="textbox"],[contenteditable="true"]'))continue;
    const t=normalizeLimitText(el.innerText||el.textContent);
    if(t.length>=20&&t.length<=700&&explicitLimitText(t))return {verified:true,source:'verified-platform-limit-alert',kind:'visible-platform-notification'};
   }

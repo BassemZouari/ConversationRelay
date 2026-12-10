@@ -33,7 +33,7 @@
   const exclusionTypes=el=>{
    if(!el?.closest)return [];
    const contexts=[
-    ['extension','#chatsequel-countdown'],
+    ['extension','#relay-countdown'],
     ['editor','[contenteditable="true"]'],
     ['userMessage','.whitespace-pre-wrap'],
     ['markdown','[class*="MarkdownRoot"]'],

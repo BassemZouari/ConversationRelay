@@ -3,7 +3,7 @@
 (()=>{
  window.__CS3ContentFactories=window.__CS3ContentFactories||Object.create(null);
  window.__CS3ContentFactories.continuationSend=(deps)=>{
- const {B,activeGeneration,conversation,editor,editorContext,editorValue,isForeignEditor,lifecycle,msg,runtimeAlive,signature,state,syncCountdown,continuationText,messages,messageRole,messageText,deliveryErrorProbe,deliveryFingerprint,handoffLimitProbe,platformLimitBannerProbe,renderCountdown,check,prepareHandoff,generationProbe}=deps;
+ const {foreignContinuationProbe,B,activeGeneration,conversation,editor,editorContext,editorValue,isForeignEditor,lifecycle,msg,runtimeAlive,signature,state,syncCountdown,continuationText,messages,messageRole,messageText,deliveryErrorProbe,deliveryFingerprint,handoffLimitProbe,platformLimitBannerProbe,renderCountdown,check,prepareHandoff,generationProbe}=deps;
  // A durable worker `clicked` claim is an authorization fence, not a delivery
  // receipt. Only a fresh, local, post-click proof can link a generation to the
  // extension's own Send; later generations after content reload are NOT proof.
@@ -245,6 +245,7 @@
    const currentContext=editorContext(input);
    if(!currentContext || !(input.closest('form')?.contains(button)||currentContext.ancestor?.contains(button)))return 'send-button-outside-composer';
    if(handoffLimitProbe().verified)return 'handoff-limit-detected';
+   if(foreignContinuationProbe())return 'foreign-continuation-extension';
    return '';
   };
   const beforeReason=safeToClick();
@@ -502,6 +503,8 @@
    state.sendStage=failedDelivery.kind||'delivery-timeout';
    state.deliveryNotice=failedDelivery.kind==='response-failure'?'תשובת ChatGPT נכשלה — בודק Retry':'כשל במסירת ההודעה — בודק ניסיון חוזר';
    if(s.pending?.claimedAt){state.deliveryNotice='השליחה לא הושלמה — נדרש אימות';state.lastError='Timeout detected; existing send claim must be resolved first';return}
+   // A claim cancelled after it is granted still uses up that Retry attempt.
+   if(foreignContinuationProbe()){state.sendStage='foreign-continuation-extension';state.deliveryNotice='';return}
    if(!input||editorValue(input).trim()){state.deliveryNotice='Retry מושהה — יש טקסט בשדה או שאין שדה';state.lastError='Retry blocked: composer unavailable or contains an unsent draft';return}
    if(!fingerprint){state.deliveryNotice='Retry מושהה — לא זוהתה ההודעה שנכשלה';state.lastError='Retry blocked: last failed user message not identifiable';return}
    const manual=!!state.manualRetryNow&&state.manualRetryNow.conversation===conv&&Date.now()-state.manualRetryNow.requestedAt<10000;
@@ -532,7 +535,7 @@
    const currentFailure=deliveryErrorProbe(),currentInput=editor();
    if(!currentFailure?.retryButton?.isConnected||currentFailure.kind!==failedDelivery.kind||deliveryFingerprint()!==fingerprint||
       !currentInput||editorValue(currentInput).trim()||activeGeneration()||
-      platformLimitBannerProbe().verified||handoffLimitProbe().verified){
+      platformLimitBannerProbe().verified||handoffLimitProbe().verified||foreignContinuationProbe()){
     state.deliveryNotice='מצב השיחה השתנה — Retry לא נשלח';
     state.sendStage='delivery-retry-page-changed';
     state.lastError='Retry claim granted but page changed before click';return;

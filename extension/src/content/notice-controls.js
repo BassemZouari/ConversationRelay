@@ -94,7 +94,7 @@
   const required=Math.ceil(captionWidth+controlsWidth+38);
   const width=Math.min(available,Math.max(controlsWidth+24,required));
   pill.style.width=Math.max(0,width)+'px';
-  const badge=document.getElementById('chatsequel-status-badge');
+  const badge=document.getElementById('relay-status-badge');
   const badgeHeight=badge?.getBoundingClientRect().height||30;
   pill.style.setProperty('--cs3-badge-height',badgeHeight+'px');
   return {stacked:false,width:Math.max(0,width),required,controlsWidth,
@@ -136,9 +136,9 @@
 
  // Presentation-only arbiter for the extension's independently rendered pills.
  // Never changes HANDOFF, pending Send, retry, timer or authorization state.
- const noticeIds={compact:'chatsequel-handoff-countdown',fallback:'chatsequel-handoff-automatic',
-  continuation:'chatsequel-countdown',resumeAt:'chatsequel-resume-at-countdown',blocker:'chatsequel-pause-notice',
-  prior:'chatsequel-prior-handoff-notice'};
+ const noticeIds={compact:'relay-handoff-countdown',fallback:'relay-handoff-automatic',
+  continuation:'relay-countdown',resumeAt:'relay-resume-at-countdown',blocker:'relay-pause-notice',
+  prior:'relay-prior-handoff-notice'};
  let reconcileFrame=0;
  function intendedVisible(el){
   return !!el?.isConnected && el.style.visibility==='visible' && el.style.display!=='none' &&
@@ -169,7 +169,7 @@
  // be relevant. Share the available horizontal space instead of reusing the
  // same absolute (left,top) as two independent renderers do.
  function placePair(first,second){
-  const badge=document.getElementById('chatsequel-status-badge');
+  const badge=document.getElementById('relay-status-badge');
   if(!intendedVisible(badge))return false;
   const b=badge.getBoundingClientRect();
   if(!b.width||!b.height)return false;
@@ -213,7 +213,7 @@
      nodes.compact?.dataset.cs3TransferId!==nodes.fallback?.dataset.cs3TransferId)
    wanted.compact=false;
   if(wanted.compact){
-   const badge=document.getElementById('chatsequel-status-badge');
+   const badge=document.getElementById('relay-status-badge');
    // Examine the primary as it would look without OUR own arbitration flag.
    // Otherwise yesterday's suppressed state would prevent it from ever
    // becoming primary again. CSS hidden by another mechanism is not ignored.
@@ -231,7 +231,7 @@
       pillCss.visibility!=='visible'||pillCss.display==='none'||
       Number(pillCss.opacity)<0.05||
       !surfaceReachable(compact)||
-      document.documentElement.getAttribute('data-chatsequel-composer-covered')==='true')
+      document.documentElement.getAttribute('data-relay-composer-covered')==='true')
     wanted.compact=false;
    if(suppressed)compact.setAttribute('data-cs3-suppressed','true');
   }
@@ -260,12 +260,12 @@
   // Restore full-width layout immediately when a previously paired notice
   // becomes the only relevant message; never leave a half-width stale pill.
   if(lastNoticeLayout.paired&&!paired&&primary&&primary!=='prior'){
-   const badge=document.getElementById('chatsequel-status-badge');
+   const badge=document.getElementById('relay-status-badge');
    if(intendedVisible(badge)){
     const b=badge.getBoundingClientRect();
     const formEnd=document.querySelector('#prompt-textarea')?.closest('form')?.getBoundingClientRect().right;
     besideBadge(nodes[primary],b,Number.isFinite(formEnd)?formEnd:innerWidth-8,
-     {anchorName:'--chatsequel-status-pill'});
+     {anchorName:'--relay-status-pill'});
    }
   }
   lastNoticeLayout={active:[...keep],suppressed:Object.keys(wanted).filter(k=>wanted[k]&&!keep.has(k)),paired};
