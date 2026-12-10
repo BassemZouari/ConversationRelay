@@ -1,12 +1,10 @@
 # Conversation Relay
 
+[![Release](https://img.shields.io/github/v/release/bassemzouari/ConversationRelay)](https://github.com/bassemzouari/ConversationRelay/releases/latest) [![Chromium MV3](https://img.shields.io/badge/Chromium-MV3-007ec6)](extension/manifest.json) [![License: MIT](https://img.shields.io/badge/license-MIT-007ec6)](LICENSE)
+
 Conversation Relay is a Chromium extension for automatically continuing ChatGPT conversations. Each conversation has independent controls for the continuation message, delay, mode and maximum number of sends.
 
-- **Standard:** continue after a recognized completed response.
-- **Smart:** evaluate observed reply text locally with rules for progress, completion, blockers and requests for human action.
-- **Timing:** continue according to the observed generation duration, pausing when required evidence is unavailable or ambiguous.
-- Pause, resume, stop, continuation limits, duplicate-send protection and uncertain-delivery recovery.
-- Optional HANDOFF to a new chat when a conversation reaches ChatGPT's length limit, and diagnostic reports.
+[Download v0.2.0](https://github.com/bassemzouari/ConversationRelay/releases/tag/v0.2.0) · [Changelog](extension/CHANGELOG.md) · [Privacy](PRIVACY.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/popup-dark.png">
@@ -15,11 +13,25 @@ Conversation Relay is a Chromium extension for automatically continuing ChatGPT 
 
 *Toolbar popup in v0.2.0, captured in an isolated synthetic conversation.*
 
+## Install
+
+Conversation Relay is distributed on GitHub, not through a browser extension store. It works in Chromium-based desktop browsers such as Chrome and Edge.
+
+1. Download `conversation-relay-0.2.0-managed.zip` and `SHA256SUMS.txt` from the [v0.2.0 release](https://github.com/bassemzouari/ConversationRelay/releases/tag/v0.2.0).
+2. Check the download. In PowerShell, run `Get-FileHash conversation-relay-0.2.0-managed.zip -Algorithm SHA256` and compare the hash with `SHA256SUMS.txt`. On Linux, run `sha256sum -c SHA256SUMS.txt`; on macOS, `shasum -a 256 -c SHA256SUMS.txt`.
+3. Extract the ZIP into a folder that you will keep.
+4. Open the browser's extensions page (`chrome://extensions` or `edge://extensions`), turn on **Developer mode**, choose **Load unpacked** and select the extracted folder.
+
+The browser does not update an unpacked extension. To update, replace the contents of the same folder with the new release and press **Reload** on the extensions page. Keep the folder path unchanged: the browser derives the extension's identity, and with it the saved settings, from that path.
+
 ## At a glance
 
 **Version 0.2.0** · Chromium (Manifest V3) · JavaScript · MIT
 
 Conversation Relay is designed for explicitly started, bounded continuation sessions. It does not decide the substance of the next task or guarantee that a conversation will complete successfully.
+
+- Pause, resume, stop, continuation limits, duplicate-send protection and uncertain-delivery recovery.
+- Optional HANDOFF to a new chat when a conversation reaches ChatGPT's length limit, and diagnostic reports.
 
 | Mode | Decision basis |
 | --- | --- |
@@ -58,22 +70,13 @@ This conceptual diagram omits mode-specific recognition, recovery and diagnostic
 
 [Changelog](extension/CHANGELOG.md) · [Privacy](PRIVACY.md) · [License](LICENSE)
 
-## Install
-
-Conversation Relay is distributed on GitHub, not through a browser extension store. It works in Chromium-based desktop browsers such as Chrome and Edge.
-
-1. Download `conversation-relay-0.2.0-managed.zip` and `SHA256SUMS.txt` from the [latest release](https://github.com/bassemzouari/ConversationRelay/releases/latest).
-2. Check the download. In PowerShell, run `Get-FileHash conversation-relay-0.2.0-managed.zip -Algorithm SHA256` and compare the hash with `SHA256SUMS.txt`. On Linux, run `sha256sum -c SHA256SUMS.txt`; on macOS, `shasum -a 256 -c SHA256SUMS.txt`.
-3. Extract the ZIP into a folder that you will keep.
-4. Open the browser's extensions page (`chrome://extensions` or `edge://extensions`), turn on **Developer mode**, choose **Load unpacked** and select the extracted folder.
-
-The browser does not update an unpacked extension. To update, replace the contents of the same folder with the new release and press **Reload** on the extensions page. Keep the folder path unchanged: the browser derives the extension's identity, and with it the saved settings, from that path.
-
 ## Build from source
 
 Requires Git and Python 3.12 or later. From a committed checkout, run:
 
-    python -I tools/package.py --target managed
+~~~console
+python -I tools/package.py --target managed
+~~~
 
 The package is written to `dist/<version>/managed/`: an `extension` directory to load unpacked, a ZIP and a `BUILD.json` receipt. The build is deterministic. Building the release commit reproduces the published ZIP byte for byte, and the receipt's `artifactSha256` and per-file hashes match the release's `BUILD.json`. The source `extension/manifest.json` is a packaging template; load the packaged directory, not the source directory.
 
