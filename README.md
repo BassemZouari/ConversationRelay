@@ -22,6 +22,14 @@ Conversation Relay is designed for explicitly started, bounded continuation sess
 
 ### Continuation control
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/overview-dark.svg">
+  <img src="docs/assets/readme/overview-light.svg" alt="A user starts a bounded session. Relay observes the conversation, waits during generation, pauses or stops on uncertain evidence, and sends the configured message only when the mode and safeguards permit. Confirmed delivery returns to observation; uncertain delivery pauses or stops.">
+</picture>
+
+<details>
+<summary>Detailed control flow</summary>
+
 ~~~mermaid
 flowchart TD
     A["User starts a bounded session"] --> B["Observe conversation"]
@@ -36,6 +44,8 @@ flowchart TD
     G -->|Confirmed| B
     G -->|Uncertain| S
 ~~~
+
+</details>
 
 This conceptual diagram omits mode-specific recognition, recovery and diagnostic details. Read the usage and privacy notes before enabling a session.
 
