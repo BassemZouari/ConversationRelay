@@ -146,16 +146,49 @@ const tabControlIntentNumbers=new Map();
 // In-memory, immediate veto on new Send authorizations while an explicit Pause
 // is waiting for its durable commit. Only an acknowledged Resume/Enable lifts it.
 const userPausePendingTabs=new Set();
-function nextTabControlIntent(id){
- const next=(tabControlIntentNumbers.get(id)||0)+1;
- tabControlIntentNumbers.set(id,next);
- return next;
+// Controls are numbered from one counter, in the order they are made: a
+// shortcut at its keypress (13-shortcuts.js), anything else when it reaches
+// the worker (controlOrder in 05-monitor-and-message-entry.js). A Start's or
+// Resume's intent keeps its number, so one made earlier never becomes the
+// latest, whichever passes its page check first. A Stop takes the next
+// number when it applies (no order): it always wins over a Start or Resume
+// still in progress, as in 0.3.0. No clock is involved.
+let tabControlOrder=0;
+function nextControlOrder(){return ++tabControlOrder}
+function nextTabControlIntent(id,order=nextControlOrder()){
+ if(order>(tabControlIntentNumbers.get(id)||0))tabControlIntentNumbers.set(id,order);
+ return order;
+}
+// A keypress or popup click reserves its number when it is made, noting when
+// (wall clock, and monotonic for a Start's page-read bound) and, for a popup
+// click, the tab's pause epoch then. The control sent afterwards names that
+// number (pressOrder); the popup also returns the reservation's random token,
+// since numbers restart with the worker. The worker refuses a number it did
+// not reserve: one reserved before a worker restart cannot be ordered against
+// what came since.
+const controlReservations=new Map();
+function reserveControl(tabId){
+ const mono=performance.now();
+ for(const [k,r] of controlReservations)if(mono-r.mono>300000)controlReservations.delete(k);
+ const order=nextControlOrder();
+ controlReservations.set(order,{at:Date.now(),mono,token:crypto.randomUUID(),
+  ...(Number.isInteger(tabId)?{tabId,epoch:typeof tabPauseEpoch!=='undefined'?tabPauseEpoch.get(tabId)||0:0}:{})});
+ return order;
 }
 function isLatestTabControlIntent(id,token){return tabControlIntentNumbers.get(id)===token}
 function supersededControl(){return {ok:false,error:'superseded-by-newer-user-control'}}
 // STOP/Disable must never queue behind a delayed badge repair or page probe.
 // Later Enable/Resume waits for STOP persistence before it can lift the veto.
+// The control number of each tab's latest Stop or Disable
+// (06-user-controls-and-settings.js), and of the latest Pause all press: a
+// Start made before it does not use its Start grant
+// (07-continuation-claims.js).
+// Numbers belong to one worker run, so a Start grant is used only in the
+// run that granted it (RELAY_WORKER_RUN).
+const tabStopOrders=new Map(),RELAY_WORKER_RUN=crypto.randomUUID();
+let relayPauseAllOrder=0;
 function urgentTabStop(id,reason){
+ tabStopOrders.set(id,tabControlIntentNumbers.get(id)||0);
  requestEmergencyStop(id);
  const previous=tabStopInFlight.get(id);
  const work=(async()=>{

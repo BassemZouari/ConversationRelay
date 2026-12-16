@@ -20,6 +20,13 @@ function pausedSinceArrival(msg,id){
  const e=controlArrivalEpoch.get(msg);
  return e!==undefined&&(tabPauseEpoch.get(id)||0)!==e;
 }
+// A control is numbered here, before any page check below, unless it was
+// reserved at its keypress or click (reserveControl): that orders it among
+// other controls (nextTabControlIntent). A Start also notes when it was made,
+// for its page read's deadline, and starts that read at once
+// (relayStartSnapshot).
+const controlArrival=new WeakMap();
+function controlOrder(msg){return controlArrival.get(msg)?.order}
 async function incoming(msg,sender){
  if(msg?.type==='CS3_I18N_LOAD_LANGUAGE'){
   const tab=sender?.tab;
@@ -40,16 +47,33 @@ async function incoming(msg,sender){
    return {ok:true,language:name};
   }catch(_e){return {ok:false,error:'locale-load-failed'};}
  }
+ // The popup numbers its Start at the click (nextTabControlIntent).
+ if(msg.type==='CS3_CONTROL_ORDER'){
+  if(sender.tab||!isPrivacyPopup(sender))return {ok:false,error:'extension-popup-only'};
+  const order=reserveControl(msg.tabId);
+  return {ok:true,order,token:controlReservations.get(order).token};
+ }
  if(msg.type==='CS3_PRIVACY_STATUS'||msg.type==='CS3_PRIVACY_DELETE_SAVED'){
   if(!isPrivacyPopup(sender))return {ok:false,error:'extension-popup-only'};
   return msg.type==='CS3_PRIVACY_STATUS'?{ok:true,...await privacyDataSummary()}:await deleteSavedPrivacyCopies();
  }
 const id=sender.tab?.id??msg.tabId;if(!Number.isInteger(id))return {ok:false,error:'tab-required'};
+ const control=['CS3_ENABLE','CS3_RESUME','CS3_STOP','CS3_PAUSE'].includes(msg.type);
+ const shortcut=typeof relayInternalSender==='function'&&relayInternalSender(sender);
+ // Made at a keypress or popup click that reserved its number.
+ const reserved=control&&(shortcut||!sender.tab&&isPrivacyPopup(sender))&&msg.pressOrder!==undefined?
+  controlReservations.get(msg.pressOrder)||null:undefined;
+ if(reserved===null||reserved&&(reserved.tabId!==undefined&&reserved.tabId!==id||!shortcut&&msg.pressToken!==reserved.token))
+  return {ok:false,error:'control-not-reserved-press-again'};
  const pauseEpochAtArrival=tabPauseEpoch.get(id)||0;
  if(msg.type==='CS3_RESUME'||msg.type==='CS3_ENABLE'){
-  // A keyboard shortcut (13-shortcuts.js) arrived when its key was pressed.
-  const shortcut=typeof relayInternalSender==='function'&&relayInternalSender(sender);
-  controlArrivalEpoch.set(msg,shortcut&&Number.isInteger(msg.pressEpoch)?msg.pressEpoch:pauseEpochAtArrival);
+  // A keyboard shortcut (13-shortcuts.js) or popup click: the epoch when it
+  // was made.
+  controlArrivalEpoch.set(msg,shortcut&&Number.isInteger(msg.pressEpoch)?msg.pressEpoch:reserved?.epoch??pauseEpochAtArrival);
+ }
+ if(control){
+  controlArrival.set(msg,{at:reserved?.at??Date.now(),mono:reserved?.mono??performance.now(),order:reserved?msg.pressOrder:nextControlOrder(),
+   startRead:msg.type==='CS3_ENABLE'&&msg.enabled&&typeof relayStartSnapshot==='function'?relayStartSnapshot(id):null});
  }
  // Independent, read-only queue diagnosis: never await a potentially hung
  // Chrome storage transaction, document probe, or conversation state here.

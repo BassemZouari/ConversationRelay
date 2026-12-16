@@ -113,6 +113,19 @@
    if(!lifecycle.stopped)void check().catch(e=>{state.lastError='stability-check: '+String(e)});
   },Math.max(80,Math.min(8000,Math.ceil(remainingMs)+50)));
  };
+ // The same holds at the countdown's end: without this the Send waited for
+ // the next two-second check, up to 2 s after the countdown showed 0. One
+ // bounded wakeup per deadline; it cannot authorize Send by itself.
+ let deadlineWake=null;
+ const wakeAtDeadline=at=>{
+  const wait=at-Date.now();
+  if(!(wait>0)||wait>2500||deadlineWake?.at===at)return;
+  if(deadlineWake)clearTimeout(deadlineWake.id);
+  deadlineWake={at,id:setTimeout(()=>{
+   deadlineWake=null;
+   if(!lifecycle.stopped)void check().catch(e=>{state.lastError='deadline-check: '+String(e)});
+  },Math.ceil(wait)+20)};
+ };
  // v2.4.53: mirrors the worker's cs3OwnedRecoveryAllowed(): up to 3 re-uses of the extension's own phrase draft, >= 20 s apart.
  const ownedRecoveryAllowed=pending=>{
   const attempts=Number(pending?.ownedDraftRecoveryAttempts)||0;
@@ -164,6 +177,32 @@
    // confirms a currently consumed schedule; never enable monitoring.
    if((await msg({type:'CS3_RESUME_AT_CONTENT_ALLOW'}))?.ok)return;
    stopInvalidatedContext('tab-inactive');return;
+  }
+  // First look after an explicit Start. An Off tab has no monitor, so the
+  // one Start injects sees the page within five seconds of the Start. Only a reply
+  // that was on the page, with nothing generating, at that first look can
+  // use the Start (observed below). A monitor that came up later (reload,
+  // discard, update) or a first look long after the Start vouches for
+  // nothing: this page's memory does not reach back to the Start.
+  if(s.activationReason==='user-enabled'&&Number.isFinite(s.activationAt)&&state.activationSeen?.at!==s.activationAt){
+   const last=messages().at(-1),now=Date.now();
+   // The turn's own container id, named as the worker's Start read names it
+   // (relayStartSnapshot), whichever renderer drew it.
+   const turn=last?.closest?.('[data-message-author-role],[data-message-role]')||null;
+   const anyTurn=!!document.querySelector('[data-message-author-role],[data-message-role]');
+   const root=[...document.querySelectorAll('main')].find(m=>m.getClientRects().length>0)||document.querySelector('main');
+   let tail='';
+   if(root){
+    const skip='[id^="relay-"],[id^="chatsequel-"],#cs3-teacher,button,[aria-hidden="true"],[hidden],[contenteditable],form,textarea,script,style';
+    const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    for(let n=walk.nextNode();n;n=walk.nextNode())if(n.parentElement&&!n.parentElement.closest(skip))tail=(tail+' '+n.nodeValue).replace(/\s+/g,' ').slice(-300);
+   }
+   state.activationSeen={at:s.activationAt,conversation:conversation(),
+    signature:last&&messageRole(last)==='assistant'?signature(last):'',
+    turn:!last||messageRole(last)!=='assistant'?'':turn?turn.getAttribute('data-message-id')||turn.id||'':
+     anyTurn||!tail.trim()?'':'t:'+tail.trim(),
+    clean:Number.isFinite(s.activationRequestedAt)&&lifecycle.startedAt<=s.activationAt+3000&&
+     now-s.activationRequestedAt>=0&&now-s.activationRequestedAt<=5000&&!activeGeneration()};
   }
   // Never leak a previous check's progress flag into a later state.
   state.recoveryChecking=false;
@@ -881,7 +920,16 @@
     // SmartContinue Timing mode: the measured duration of THIS reply, if any.
     const timingEvidence=state.scTiming?.evidenceFor({key,conversation:conv,last,receipt:s.timingReceipt,
      terminal:nativeReplyComplete(last)||terminalCompletionActionFollows(last)||recognition?.status==='toolbarless-stable'})??null;
-    const observed=await msg({type:'CS3_OBSERVE',signature:key,conversation:conv,timingEvidence});
+    // After an explicit Start, report its time when this is the reply the
+    // first look found finished, unchanged since and with no generation seen
+    // since. The worker accepts it once, for the first countdown
+    // (src/smartcontinue/engine/timing.js, scActivationGrant).
+    const seen=state.activationSeen;
+    const activationAt=s.activationReason==='user-enabled'&&seen?.at===s.activationAt&&seen.clean&&
+     seen.conversation===conv&&seen.signature===key&&Date.now()-s.activationAt<=60000&&
+     !(state.lastGenerationSeenAt>=s.activationAt)&&!activeGeneration()?s.activationAt:null;
+    const observed=await msg({type:'CS3_OBSERVE',signature:key,conversation:conv,timingEvidence,activationAt,
+     activationTurn:activationAt!==null&&seen.turn?seen.turn:null});
     if(observed?.state && conversation()===conv){
      state.scTiming?.decision(observed.state,key,conv,timingEvidence);
      syncCountdown(observed.state,conv);
@@ -1003,6 +1051,8 @@
    await sendExactDraftCore(s,conv,{automatic:true});
    state.checkQueued=true;return;
   }
+  // The same deadline wakeup for an exact-phrase draft that is not due yet.
+  if(!s.pending.claimedAt&&sameDraft&&key===s.pending.signature&&Date.now()<s.pending.dueAt)wakeAtDeadline(s.pending.dueAt);
   if(!s.pending.claimedAt && editor() && editorValue(editor()).trim() &&
      !window.__CS3_OWNED_CONTINUATION_DRAFT){
    if(s.pending.phase!=='waiting-for-empty-composer'){
@@ -1167,7 +1217,8 @@
   // run for the configured duration. A slow DOM scan/state read can consume
   // most of the worker's delay before the countdown is first shown.
   const visibleFence=countdownVisibleDeadline(s.pending,conv);
-  if(Date.now()<Math.max(s.pending.dueAt,visibleFence))return;
+  const sendNotBefore=Math.max(s.pending.dueAt,visibleFence);
+  if(Date.now()<sendNotBefore){wakeAtDeadline(sendNotBefore);return}
   // These checks precede the durable claim so an existing draft cannot leave a stuck claim.
   // Timestamp only; this is not an independent Send timer or authorization.
   // Keep the most recent attempt readable in DEBUG even after the next reply starts.

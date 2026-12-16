@@ -9,7 +9,7 @@
   if (!group || typeof request !== 'function' || !window.RelayStatus) return;
   const radios = Array.from(group.querySelectorAll('input[name=relayMode]'));
   const threshold = $('relayTimingThreshold'), timingField = $('relayTimingField');
-  const allow = $('relayAllowUncertain'), uncertainField = $('relayUncertainField');
+  const allow = $('relayPauseUnclear'), uncertainField = $('relayUncertainField');
   const description = $('relayModeDescription'), status = $('scContinuationStatus');
   const THRESHOLDS = [3000, 5000, 10000, 15000, 20000, 30000, 60000];
   const DEFAULT_THRESHOLD = 10000;
@@ -22,7 +22,7 @@
   threshold.value = String(DEFAULT_THRESHOLD);
 
   const describe = mode => mode === 'smart'
-    ? 'Reads each finished reply on this device and continues only when it states a clear next step. Questions, blockers and finished work pause.'
+    ? 'Reads each finished reply on this device and keeps going unless it needs you. Questions, requests for approval, blockers and finished work pause.'
     : mode === 'timing'
       ? `Continues after longer replies. Pauses when a reply finishes in under ${RelayStatus.seconds(Number(threshold.value))}.`
       : 'Continues after every finished reply.';
@@ -39,7 +39,7 @@
   let conversation = null, revision = 0;
   function apply(r) {
     if (r.thresholdMs) threshold.value = String(r.thresholdMs);
-    allow.checked = r.allowUncertain === true;
+    allow.checked = r.pauseUnclear === true;
     present(r.mode === 'smart' ? 'smart' : r.mode === 'timing' ? 'timing' : 'standard');
   }
 
@@ -76,7 +76,7 @@
     const mode = selected();
     setStatus('Saving…');
     const command = mode === 'smart'
-      ? request('CS3_SC_SMART_SET', { allowUncertain: allow.checked, expectedConversation: conversation })
+      ? request('CS3_SC_SMART_SET', { pauseUnclear: allow.checked, expectedConversation: conversation })
       : request('CS3_SC_TIMING_SET', { thresholdMs: mode === 'timing' ? Number(threshold.value) : 0, expectedConversation: conversation });
     const r = await command.catch(e => ({ ok: false, error: String(e) }));
     if (mine !== revision) return;

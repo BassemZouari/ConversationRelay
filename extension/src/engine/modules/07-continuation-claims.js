@@ -124,7 +124,20 @@ async function cs3HandleContinueMessage(msg,sender,id){
      // No claimed click may be reauthorized by this observation. The content
      // monitor verifies a changed answer before reaching this operation.
      local.pending={signature,conversation,dueAt:Date.now()+previous.settings.delayMs};
-     const reviewed=await scReviewPending({pending:local.pending,timingReceipt:local.timingReceipt},msg,true,sender.documentId);
+     // The first countdown after an explicit Start may use that Start, once,
+     // whatever the mode decides (timing.js, scActivationGrant).
+     let modeChosenAt=null;
+     if(typeof scActivationGrant==='function'&&Number.isFinite(msg.activationAt)){
+      try{modeChosenAt=Number((await scContinuationChoice(conversation))?.at)||0}catch(_e){modeChosenAt=null}
+     }
+     // A Pause all pressed after the Start: that Start's grant is not used.
+     // Numbers are compared only within the worker run that granted it.
+     const pausedAllSince=!Number.isInteger(local.activationOrder)||local.activationWorker!==RELAY_WORKER_RUN||
+      relayPauseAllOrder>local.activationOrder;
+     const activationGrant=typeof scActivationGrant==='function'&&!pausedAllSince&&
+      scActivationGrant(local,msg,conversation,{documentId:sender.documentId||null,modeChosenAt});
+     if(local.activationReason==='user-enabled'&&Number.isFinite(local.activationAt))local.activationGrantUsed=local.activationAt;
+     const reviewed=await scReviewPending({pending:local.pending,timingReceipt:local.timingReceipt,activationGrant},msg,true,sender.documentId);
      local.pending=reviewed.pending;
      if(reviewed.paused){
       local.paused=true;
@@ -851,6 +864,8 @@ async function cs3HandleContinueMessage(msg,sender,id){
     if(userPausePendingTabs.has(id)||!x.enabled||x.paused||x.handoff||!x.pending||x.pending.claimedAt||
        x.pending.signature!==msg.signature||x.pending.conversation!==msg.conversation||
        maximumReached(x))return x;
+    // A Pause all and Resume all can move the deadline after the check above.
+    if(msg.automatic===true&&!(x.pending.dueAt<=Date.now()))return x;
     const hold=await scReviewPending(x,msg,false,sender.documentId);if(hold)return hold;
     return {...x,pending:{...x.pending,claimedAt:Date.now(),phase:'pre-click',
       exactDraftClaimMarker:claimMarker,claimToken:claimMarker,claimedPhrase:x.settings.phrase,retryCount:x.pending.retryCount||0}};

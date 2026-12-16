@@ -4,7 +4,7 @@
 
 Conversation Relay is a Chromium extension for automatically continuing ChatGPT conversations. Each conversation has independent controls for the continuation message, delay, mode and maximum number of sends.
 
-[Download v0.3.0](https://github.com/bassemzouari/ConversationRelay/releases/tag/v0.3.0) · [Changelog](extension/CHANGELOG.md) · [Privacy](PRIVACY.md)
+[Download v0.4.0](https://github.com/bassemzouari/ConversationRelay/releases/tag/v0.4.0) · [Changelog](extension/CHANGELOG.md) · [Privacy](PRIVACY.md)
 
 <picture>
   <source media="(min-width: 1000px) and (prefers-color-scheme: dark)" srcset="docs/assets/readme/feature-dark.png">
@@ -35,8 +35,8 @@ Start a Standard-mode run with a 10-second delay and a maximum of one send. Paus
 
 Conversation Relay is distributed on GitHub, not through a browser extension store. It works in Chromium-based desktop browsers such as Chrome and Edge.
 
-1. Download `conversation-relay-0.3.0-managed.zip` and `SHA256SUMS.txt` from the [v0.3.0 release](https://github.com/bassemzouari/ConversationRelay/releases/tag/v0.3.0).
-2. Check the download. In PowerShell, run `Get-FileHash conversation-relay-0.3.0-managed.zip -Algorithm SHA256` and compare the hash with `SHA256SUMS.txt`. On Linux, run `sha256sum -c SHA256SUMS.txt`; on macOS, `shasum -a 256 -c SHA256SUMS.txt`.
+1. Download `conversation-relay-0.4.0-managed.zip` and `SHA256SUMS.txt` from the [v0.4.0 release](https://github.com/bassemzouari/ConversationRelay/releases/tag/v0.4.0).
+2. Check the download. In PowerShell, run `Get-FileHash conversation-relay-0.4.0-managed.zip -Algorithm SHA256` and compare the hash with `SHA256SUMS.txt`. On Linux, run `sha256sum -c SHA256SUMS.txt`; on macOS, `shasum -a 256 -c SHA256SUMS.txt`.
 3. Extract the ZIP into a folder that you will keep.
 4. Open the browser's extensions page (`chrome://extensions` or `edge://extensions`), turn on **Developer mode**, choose **Load unpacked** and select the extracted folder.
 
@@ -44,7 +44,7 @@ The browser does not update an unpacked extension. To update, replace the conten
 
 ## At a glance
 
-**Version 0.3.0** · Chromium (Manifest V3) · JavaScript · MIT
+**Version 0.4.0** · Chromium (Manifest V3) · JavaScript · MIT
 
 Conversation Relay is designed for explicitly started, bounded continuation sessions. It does not decide the substance of the next task or guarantee that a conversation will complete successfully.
 
@@ -103,7 +103,7 @@ The package is written to `dist/<version>/managed/`: an `extension` directory to
 
 Open a saved, signed-in ChatGPT conversation (`chatgpt.com/c/…`, or one inside a project), open the extension popup, choose the mode, message, delay and maximum, and start Relay explicitly. Pause or stop it whenever you want to intervene. If Relay reports an uncertain delivery, check the conversation before acknowledging it.
 
-- Smart is rule-based, not an AI model. It errs toward pausing.
+- Smart is rule-based, not an AI model. It keeps going unless a reply needs you: a question, a request to act or approve, a blocker or finished work. Turn on **Pause when the next step is unclear** for a more cautious run.
 - Relay depends on ChatGPT's page structure and may stop recognizing replies after site changes.
 - Chats without a saved conversation, such as logged-out chats, are not continued.
 - Run only one automatic continuation extension in a conversation.

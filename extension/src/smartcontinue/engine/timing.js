@@ -25,8 +25,14 @@ const SC_SMART_REASONS=Object.freeze({
  CONTINUE:['concrete-next-action','continuation-offer','next-milestone-after-progress'],
  COMPLETED:['deliverable-and-reported-verification','reported-completion'],
  HUMAN_REQUIRED:['explicit-user-action','question-to-user'],BLOCKED:['explicit-blocker','stop-requested','repeated-reply'],
- UNCERTAIN:['missing-context','conflicting-evidence','insufficient-evidence','quoted-content','tentative-progress']
+ UNCERTAIN:['missing-context','conflicting-evidence','insufficient-evidence','quoted-content','tentative-progress','unseen-request','addresses-user','reported-limit']
 });
+// Unclear replies that pause even under the continuation-first default: no
+// reply could be read, or its end hands the turn to the user or reports a
+// limit (smart.js, unclearGate).
+// A reply that is only quoted or code text (quoted-content) leaves nothing
+// to check, so it pauses too.
+const SC_SMART_UNCLEAR_PAUSES=new Set(['missing-context','quoted-content','addresses-user','reported-limit']);
 
 const scTimingValidConversation=c=>typeof c==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(c);
 
@@ -47,7 +53,9 @@ function scTimingSanitize(raw){
  for(const [conversation,row] of Object.entries(map)){
   if(!scTimingValidConversation(conversation)||!row)continue;
   const at=Number.isFinite(row.at)?row.at:0;
-  if(row.mode==='smart')out[conversation]={mode:'smart',allowUncertain:row.allowUncertain===true,at};
+  // Rows saved before 0.4.0 carry allowUncertain; continuation-first replaces
+  // it, so they read with the new default.
+  if(row.mode==='smart')out[conversation]={mode:'smart',pauseUnclear:row.pauseUnclear===true,at};
   else if(SC_TIMING_THRESHOLDS.includes(row.thresholdMs))out[conversation]={thresholdMs:row.thresholdMs,at};
  }
  return out;
@@ -126,7 +134,10 @@ function scContinuationSetChoice(conversation,choice){
  return next;
 }
 
-// Missing transport or observation evidence is outside the uncertainty opt-in.
+// Smart is continuation-first: a clear next step and an unclear reply both
+// continue, unless the reply's end needs the user (SC_SMART_UNCLEAR_PAUSES) or
+// the user chose "Pause when the next step is unclear". Missing transport or
+// observation evidence is outside that choice.
 async function scContinuationDecision(conversation,timingEvidence,smartEvidence,reportThreshold=false){
  let choice;
  try{choice=await scContinuationChoice(conversation)}
@@ -137,7 +148,7 @@ async function scContinuationDecision(conversation,timingEvidence,smartEvidence,
    SC_SMART_REASONS[smartEvidence.status].includes(smartEvidence.reason);
   const status=valid?smartEvidence.status:'UNCERTAIN';
   const reason=valid?smartEvidence.reason:'missing-context';
-  if(status==='CONTINUE'||status==='UNCERTAIN'&&reason==='tentative-progress'&&choice.allowUncertain)
+  if(status==='CONTINUE'||status==='UNCERTAIN'&&!choice.pauseUnclear&&!SC_SMART_UNCLEAR_PAUSES.has(reason))
    return {smartDecision:status,smartDecisionReason:reason};
   return {smartPause:status,smartPauseReason:reason};
  }
@@ -168,6 +179,35 @@ function scTimingBoundEvidence(state,evidence,documentId){
   (!receipt.userId||receipt.userId===evidence.userId)?evidence:{qualified:false,reason:'send-unverified'};
 }
 
+// Explicit Start (CS3_ENABLE from the popup, the chip or a shortcut) is
+// recorded as activationReason 'user-enabled' with activationAt. The content
+// monitor reports that time on its first observation only when it saw no
+// generation since then; the worker accepts it within this window, for the
+// first new countdown only. Passive restoration (worker or browser restart,
+// tab restore, navigation, HANDOFF carry, a mode change) never qualifies.
+const SC_ACTIVATION_WINDOW_MS=60000;
+// Temporal eligibility: a Start supplies only the duration Timing could not
+// measure for a reply that was finished before Relay watched it. It never
+// overrides a Smart verdict, of any kind: in Smart, a Start only turns Relay
+// on. Timing "unknown" with no threshold means the mode itself could not be
+// read, so it is not overridden either.
+const scActivationOverridable=decision=>!decision?.smartPause&&
+ decision?.timingPause==='unknown'&&decision.timingThresholdMs>0;
+// Lifecycle eligibility: the Start must be this conversation's, seen in this
+// Chrome document with nothing generating and this reply last
+// (relayStartSnapshot), and the mode must have been chosen before the Start
+// arrived: choosing Timing afterwards is not a Start in Timing.
+function scActivationGrant(local,msg,conversation,{documentId=null,modeChosenAt=null,now=Date.now()}={}){
+ const at=msg?.activationAt;
+ return Number.isFinite(at)&&local?.activationReason==='user-enabled'&&local.activationAt===at&&
+  local.activationGrantUsed!==at&&!!conversation&&local.activationConversation===conversation&&
+  !!documentId&&local.activationDocumentId===documentId&&
+  !!local.activationMessageId&&msg.activationTurn===local.activationMessageId&&
+  Number.isFinite(local.activationRequestedAt)&&local.activationRequestedAt<=at&&
+  Number.isFinite(modeChosenAt)&&modeChosenAt<local.activationRequestedAt&&
+  now-at>=0&&now-local.activationRequestedAt<=SC_ACTIVATION_WINDOW_MS;
+}
+
 // All normal countdown paths converge on the final durable click fence. A
 // decision belongs to this conversation and exact source, including text
 // outside the prefix/suffix used by the legacy delivery signature.
@@ -184,11 +224,25 @@ async function scReviewPending(x,msg,annotate=false,documentId=null){
  const reason=decision.smartPauseReason||decision.timingPause;
  const stamp=evidence&&decision.timingThresholdMs!==0?
   [evidence.digest,reason,decision.timingThresholdMs||0].join('/'):null;
- if(stamp&&p.reviewAcknowledged===stamp)return annotate?x:null;
+ // A Start's acknowledgement belongs to the Chrome document it was given in;
+ // a reload or replacement document reviews the reply again.
+ const startElsewhere=!!p.activationStart&&!!p.activationDocumentId&&p.activationDocumentId!==documentId;
+ if(stamp&&p.reviewAcknowledged===stamp&&!startElsewhere)return annotate?x:null;
+ // An explicit Start in Timing supplies the duration Timing could not
+ // measure for the reply that was already finished when the user started.
+ // It acknowledges this exact reviewed reply once, as Resume would. A
+ // measured short reply and every Smart verdict still hold.
+ if(stamp&&x.activationGrant===true&&annotate&&scActivationOverridable(decision)){
+  const acknowledged={...p,reviewStamp:stamp,reviewAcknowledged:stamp,
+   activationStart:'timing',activationDocumentId:documentId};
+  if(decision.timingThresholdMs)acknowledged.timingThresholdMs=decision.timingThresholdMs;
+  return {...x,pending:acknowledged};
+ }
  // This runs only before a click can be authorized. A clicked journal entry
  // is never released by policy review, including after a worker restart.
  if(p.phase==='clicked')throw new Error('policy-review-after-click');
- return {...x,paused:true,pending:{...p,...decision,reviewStamp:stamp,reviewAcknowledged:null,
+ const {activationStart:_start,activationDocumentId:_document,...held}=p;
+ return {...x,paused:true,pending:{...held,...decision,reviewStamp:stamp,reviewAcknowledged:null,
   claimedAt:null,phase:'scheduled',pauseRemainingMs:Math.max(0,p.dueAt-Date.now())}};
 }
 
@@ -201,7 +255,7 @@ async function scIncoming(msg,sender){
    const choice=await scContinuationChoice(conversation);
    return {ok:true,conversation:scTimingValidConversation(conversation)?conversation:null,
     mode:choice?.mode==='smart'?'smart':choice?.thresholdMs?'timing':'standard',
-    thresholdMs:choice?.thresholdMs||0,allowUncertain:choice?.allowUncertain===true,thresholds:SC_TIMING_THRESHOLDS};
+    thresholdMs:choice?.thresholdMs||0,pauseUnclear:choice?.pauseUnclear===true,thresholds:SC_TIMING_THRESHOLDS};
   }
   catch(e){return {ok:false,error:'timing-read-failed: '+String(e?.message||e)}}
  }
@@ -209,12 +263,12 @@ async function scIncoming(msg,sender){
   if(!scTimingValidConversation(conversation))return {ok:false,error:'conversation-required'};
   if(msg.expectedConversation!==conversation)return {ok:false,error:'conversation-changed'};
   const smart=msg.type==='CS3_SC_SMART_SET',t=msg.thresholdMs;
-  if(smart?typeof msg.allowUncertain!=='boolean':t!==0&&!SC_TIMING_THRESHOLDS.includes(t))
+  if(smart?typeof msg.pauseUnclear!=='boolean':t!==0&&!SC_TIMING_THRESHOLDS.includes(t))
    return {ok:false,error:smart?'invalid-smart-policy':'invalid-threshold'};
-  const choice=smart?{mode:'smart',allowUncertain:msg.allowUncertain}:t?{thresholdMs:t}:null;
+  const choice=smart?{mode:'smart',pauseUnclear:msg.pauseUnclear}:t?{thresholdMs:t}:null;
   try{
    await scContinuationSetChoice(conversation,choice);
-   return {ok:true,conversation,mode:smart?'smart':t?'timing':'standard',thresholdMs:choice?.thresholdMs||0,allowUncertain:choice?.allowUncertain===true};
+   return {ok:true,conversation,mode:smart?'smart':t?'timing':'standard',thresholdMs:choice?.thresholdMs||0,pauseUnclear:choice?.pauseUnclear===true};
   }catch(e){return {ok:false,error:'mode-write-failed: '+String(e?.message||e)}}
  }
  return {ok:false,error:'unsupported-smartcontinue-command'};

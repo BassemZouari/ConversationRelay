@@ -38,6 +38,48 @@ async function cs3ValidatePopupStaleClicked(msg,sender,id,acknowledge){
   // pauses in the same write that marks the old source as processed.
  return {ok:true,pauseAfterSkip:!acknowledge&&guard.composerEmpty===false};
 }
+// The page at an explicit Start: its Chrome document, conversation, the
+// last assistant message, and whether ChatGPT shows a stop control (by test
+// id or by its label, as the content monitor recognizes it) or a streaming
+// reply. The content monitor's first look must find that same message.
+// How soon after a Start the page must have been read for the Start grant.
+const RELAY_START_READ_MS=1500;
+async function relayStartSnapshot(id){
+ try{
+  const [shot]=await cs3WithTimeout(chrome.scripting.executeScript({target:{tabId:id,frameIds:[0]},func:()=>{
+   const shown=el=>el.isConnected&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden'&&
+    !el.closest('[id^="relay-"],[id^="chatsequel-"],nav,aside,[role="dialog"]');
+   const byId='button[data-testid="stop-button"],button[data-testid*="stop" i]';
+   const stop=[...document.querySelectorAll(byId+',button[aria-label],button[title]')].some(b=>shown(b)&&!b.disabled&&
+    (b.matches(byId)||window.CS3_UI_LABELS?.matchControl?.('stop',b)||
+     /^stop(?: generating| streaming| response)?$/i.test((b.getAttribute('aria-label')||b.getAttribute('title')||'').trim())));
+   const streaming=[...document.querySelectorAll('main [data-message-streaming]:not([data-message-streaming="false"]),main [data-is-streaming="true"],main .result-streaming')].some(shown);
+   // The last turn by its container's own id, on either renderer:
+   // [data-message-author-role][data-message-id] or li[data-message-role][id].
+   // A renderer with no turn containers is named by the thread's last text
+   // instead; the monitor's first look names it the same way (06-auto-continue.js).
+   const last=[...document.querySelectorAll('[data-message-author-role],[data-message-role]')].filter(shown).at(-1);
+   const role=last&&(last.getAttribute('data-message-author-role')||last.getAttribute('data-message-role'));
+   const root=[...document.querySelectorAll('main')].find(m=>m.getClientRects().length>0)||document.querySelector('main');
+   let tail='';
+   if(root){
+    const skip='[id^="relay-"],[id^="chatsequel-"],#cs3-teacher,button,[aria-hidden="true"],[hidden],[contenteditable],form,textarea,script,style';
+    const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    for(let n=walk.nextNode();n;n=walk.nextNode())if(n.parentElement&&!n.parentElement.closest(skip))tail=(tail+' '+n.nodeValue).replace(/\s+/g,' ').slice(-300);
+   }
+   return {href:location.href,generating:stop||streaming,
+    messageId:last?role==='assistant'?last.getAttribute('data-message-id')||last.id||null:null:tail.trim()?'t:'+tail.trim():null};
+  }}),CS3_PAGE_SCRIPT_TIMEOUT_MS,'relay-start-snapshot-timeout');
+  const documentId=cs3DocumentId(shot?.documentId);
+  if(shot?.frameId!==0||!shot.result||!documentId)return {ok:false};
+  // Named here, not by the page: a tab older than this extension's last
+  // reload may not have the page helper yet.
+  let conversation=null;
+  try{const u=new URL(String(shot.result.href));conversation=scChatPageIdentity(u.pathname,u.href).conversation||null}catch(_e){}
+  return {ok:true,readMono:performance.now(),documentId,conversation,generating:shot.result.generating!==false,
+   messageId:typeof shot.result.messageId==='string'&&shot.result.messageId?shot.result.messageId:null};
+ }catch(_e){return {ok:false}}
+}
 async function cs3HandleControlMessage(msg,sender,id){
  // This command is an EXPLICIT request for a NEW normal continuation.
  // It never retries the old unconfirmed click and never credits it to COUNT.
@@ -375,10 +417,14 @@ async function cs3HandleControlMessage(msg,sender,id){
   return {ok:true,state:{...state,smartMode:scSmartSelected(state?.conversation)}};
  }
  if(msg.type==='CS3_ENABLE'){
+  // When the Start was made, before the router's page check: a mode chosen
+  // after this is not the mode the user started in (05-monitor-and-message-entry.js).
+  const arrival=typeof controlArrival!=='undefined'&&controlArrival.get(msg)||null;
+  const requestedAt=arrival?.at??Date.now(),requestedMono=arrival?.mono??performance.now();
   if(msg.enabled&&typeof pausedSinceArrival==='function'&&pausedSinceArrival(msg,id))return supersededControl();
   // A shortcut press that another control overtook (13-shortcuts.js).
   if(msg.enabled&&typeof relayStalePress==='function'&&relayStalePress(msg,sender,id))return supersededControl();
-  const intent=nextTabControlIntent(id);
+  const intent=nextTabControlIntent(id,msg.enabled&&typeof controlOrder==='function'?controlOrder(msg):undefined);
   if(!msg.enabled){
    // Block any in-flight Send now, not after an older Enable finishes.
    return urgentTabStop(id,'user-disabled');
@@ -394,27 +440,55 @@ async function cs3HandleControlMessage(msg,sender,id){
   // Keep the old veto in place while preparing the badge or persisting ON.
   await ensureBadge(id);
   if(!isLatestTabControlIntent(id,intent))return supersededControl();
-  // A Pause that arrived after this Enable wins (05-monitor-and-message-entry.js).
-  let pausedLater=false,movedAway=false;
+  // What the page showed when this Start arrived, for the one-time Start
+  // grant (src/smartcontinue/engine/timing.js, scActivationGrant).
+  const start=await (arrival?.startRead||relayStartSnapshot(id));
+  if(!isLatestTabControlIntent(id,intent))return supersededControl();
+  // A Pause that arrived after this Enable wins (05-monitor-and-message-entry.js),
+  // and so does any newer control, such as a Stop, that committed meanwhile.
+  let pausedLater=false,movedAway=false,overtaken=false;
+  // A popup's Start was verified against its page by the router; the tab
+  // must still show that conversation when the change commits.
+  const popupMovedAway=ctx=>isPrivacyPopup(sender)&&Object.hasOwn(msg,'pageConversation')&&
+   (ctx?.conversation??null)!==msg.pageConversation;
   // A shortcut's Start names the conversation of its keypress (null for a
   // fresh chat); the tab must still show it when the change commits.
   const boundElsewhere=x=>typeof relayInternalSender==='function'&&relayInternalSender(sender)&&
    Object.hasOwn(msg,'pageConversation')&&(x.conversation??null)!==msg.pageConversation;
-  const s=await change(id,x=>{
+  const s=await change(id,(x,ctx)=>{
    if(typeof pausedSinceArrival==='function'&&pausedSinceArrival(msg,id)){pausedLater=true;return x}
-   if(boundElsewhere(x)){movedAway=true;return x}
+   if(!isLatestTabControlIntent(id,intent)){overtaken=true;return x}
+   if(boundElsewhere(x)||popupMovedAway(ctx)){movedAway=true;return x}
+   // The grant is bound to the conversation and Chrome document the Start
+   // saw, with nothing generating, and to the page the control was pressed
+   // on; any doubt leaves it unbound, and Smart or Timing decide as usual.
+   // The page must have been read soon after the Start was made.
+   const bound=start.ok&&!start.generating&&start.readMono-requestedMono<=RELAY_START_READ_MS&&!!start.messageId&&!!ctx?.conversation&&start.conversation===ctx.conversation&&
+    !!start.documentId&&(!Object.hasOwn(msg,'pageConversation')||msg.pageConversation===ctx.conversation)&&
+    (!Object.hasOwn(msg,'popupDocumentId')||msg.popupDocumentId===start.documentId);
    return {...x,enabled:true,paused:false,securityHold:false,
+    activationConversation:bound?ctx.conversation:null,activationDocumentId:bound?start.documentId:null,
+    activationMessageId:bound?start.messageId:null,activationRequestedAt:bound?requestedAt:null,
+    activationOrder:bound?intent:null,activationWorker:bound?RELAY_WORKER_RUN:null,
     securityManualPause:false,securityHoldSince:0,
     pending:x.pending?.claimedAt?x.pending:null};
-  },()=>pausedLater||movedAway?null:'user-enabled',true);
-  if(movedAway)return {ok:false,error:'shortcut-conversation-changed',state:s};
+  },()=>pausedLater||movedAway||overtaken?null:'user-enabled',true);
+  if(overtaken)return supersededControl();
+  if(movedAway)return {ok:false,error:isPrivacyPopup(sender)?'popup-source-document-or-conversation-changed':'shortcut-conversation-changed',state:s};
   if(pausedLater)return supersededControl();
   if(s.enabled&&!s.paused&&!(typeof pausedSinceArrival==='function'&&pausedSinceArrival(msg,id)))userPausePendingTabs.delete(id);
-  if(!isLatestTabControlIntent(id,intent))return supersededControl();
-  try{if(await releaseEmergencyStop(id,intent)===false)return supersededControl()}catch(e){
+  // Written. A newer Start or Resume does not undo that (if its own write
+  // is lost, this one stands); a Stop or Disable since then does, and only
+  // the latest control lifts a Stop's hold.
+  // A Stop's hold that this Start cannot lift (a newer control holds the
+  // intent) leaves Relay off as well.
+  const stoppedSince=async()=>(tabStopOrders.get(id)||0)>intent||!s.enabled||
+   !isLatestTabControlIntent(id,intent)&&await emergencyStopped(id);
+  if(await stoppedSince())return supersededControl();
+  if(isLatestTabControlIntent(id,intent))try{await releaseEmergencyStop(id,intent)}catch(e){
    return {ok:false,error:'Enable saved but emergency stop hold remains: '+String(e),state:{...s,enabled:false}};
   }
-  if(!isLatestTabControlIntent(id,intent))return supersededControl();
+  if(await stoppedSince())return supersededControl();
   await ping(id);
   return {ok:true,state:s};
  }
@@ -583,7 +657,9 @@ async function cs3HandleControlMessage(msg,sender,id){
   // supersede a newer Resume that has already committed.
   if(pausedLater())return supersededControl();
   if(typeof relayStalePress==='function'&&relayStalePress(msg,sender,id))return supersededControl();
-  const intent=nextTabControlIntent(id);
+  const intent=nextTabControlIntent(id,typeof controlOrder==='function'?controlOrder(msg):undefined);
+  // An overtaken Resume changes nothing, not even a scheduled Resume at.
+  if(!isLatestTabControlIntent(id,intent))return supersededControl();
   await cancelScheduledResumeAt(id,'Auto Continue manually resumed');
   await awaitEarlierStop(id);
   if(!isLatestTabControlIntent(id,intent))return supersededControl();
@@ -610,7 +686,7 @@ async function cs3HandleControlMessage(msg,sender,id){
   if(!isLatestTabControlIntent(id,intent))return supersededControl();
   const s=await change(id,async x=>{
    if(byResumeAll&&!await resumeAllEligible(x)){declined=true;return x}
-   if(pausedLater()){superseded=true;return x}
+   if(pausedLater()||!isLatestTabControlIntent(id,intent)){superseded=true;return x}
    if(typeof relayInternalSender==='function'&&relayInternalSender(sender)&&Object.hasOwn(msg,'pageConversation')&&
       (x.conversation??null)!==msg.pageConversation){movedAway=true;return x}
    if(x.enabled&&!x.paused){
@@ -619,13 +695,19 @@ async function cs3HandleControlMessage(msg,sender,id){
    }
    if(x.paused){
     let nextPending=x.pending;
-    if(nextPending && !nextPending.claimedAt && (Number.isFinite(nextPending.pauseRemainingMs)||byResumeAll)){
+    // A Smart or Timing hold made while claiming or clicking saved no time
+    // left (src/smartcontinue/engine/timing.js), so its Resume would send at
+    // once. Restart every policy hold from the current delay, as a hold made
+    // when the reply was first seen already does (07-continuation-claims.js).
+    const policyHold=!!(nextPending?.timingPause||nextPending?.smartPause);
+    if(nextPending && !nextPending.claimedAt && (Number.isFinite(nextPending.pauseRemainingMs)||byResumeAll||policyHold)){
       // Resume all (13-shortcuts.js) restarts the countdown from the full
       // delay, so a conversation resumed after a long hold never sends before a
       // complete countdown, also when a cleared security check dropped the
       // saved remainder. This can only move a Send later.
-      const fullDelay=byResumeAll?Math.max(1000,Math.min(3600000,Number(x.settings?.delayMs)||5000)):0;
-      const resumeAfter=Math.max(0,nextPending.pauseRemainingMs||0,fullDelay);
+      // Both restart from the saved delay itself (up to its 24 h limit).
+      const fullDelay=byResumeAll||policyHold?Math.max(1000,Math.min(86400000,Number(x.settings?.delayMs)||5000)):0;
+      const resumeAfter=policyHold&&!byResumeAll?fullDelay:Math.max(0,nextPending.pauseRemainingMs||0,fullDelay);
       nextPending={...nextPending,dueAt:Math.max(Date.now()+resumeAfter,byResumeAll?Number(nextPending.dueAt)||0:0),resumedFromPause:true};
       delete nextPending.pauseRemainingMs;
     }

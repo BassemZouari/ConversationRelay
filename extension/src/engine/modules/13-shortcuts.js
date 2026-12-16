@@ -21,17 +21,23 @@ function relayInternalSender(sender){return sender===RELAY_SHORTCUT_SENDER}
 // A Start or Resume carries this; the worker refuses it if another control
 // came in between (relayStalePress) or the tab is no longer showing that
 // conversation (the popup's document binding, 05-monitor-and-message-entry.js).
-function relayPressBinding(id,url){
+// order is the number the keypress reserved (reserveControl).
+function relayPressBinding(id,url,order=reserveControl()){
  // No URL means the conversation is unknown; it is then not compared.
  return {conversation:typeof url==='string'?conversationFromUrl(url)||null:undefined,intent:tabControlIntentNumbers.get(id)||0,
-  epoch:typeof tabPauseEpoch!=='undefined'?tabPauseEpoch.get(id)||0:0};
+  epoch:typeof tabPauseEpoch!=='undefined'?tabPauseEpoch.get(id)||0:0,order};
 }
 function relayPressFields(t){
  const p=t.press;if(!p)return {};
- return {pressIntent:p.intent,pressEpoch:p.epoch,...(p.conversation!==undefined?{pageConversation:p.conversation}:{})};
+ return {pressIntent:p.intent,pressEpoch:p.epoch,pressOrder:p.order,...(p.conversation!==undefined?{pageConversation:p.conversation}:{})};
 }
+// Stale: a control made after the keypress took effect (a Stop, or a Start
+// or Resume made later). One made before it, even if it arrived later, does
+// not make the press stale; the press then outranks it.
 function relayStalePress(msg,sender,id){
- return relayInternalSender(sender)&&Number.isInteger(msg.pressIntent)&&(tabControlIntentNumbers.get(id)||0)!==msg.pressIntent;
+ if(!relayInternalSender(sender))return false;
+ if(Number.isInteger(msg.pressOrder))return (tabControlIntentNumbers.get(id)||0)>msg.pressOrder;
+ return Number.isInteger(msg.pressIntent)&&(tabControlIntentNumbers.get(id)||0)!==msg.pressIntent;
 }
 // A held key repeats its command: after the system's repeat delay (up to 1 s
 // on Windows), then many times a second, and the browser cannot tell a repeat
@@ -327,7 +333,9 @@ async function relayPauseTab(x,handoffRead,handoffPausing,resumeAtPausing){
  if(resumeAt!==null){running=true;if(resumeAt)paused=true;else missed=true}
  return {id:x.id,running,paused,missed};
 }
-async function relayPauseResumeAll(quick){
+// made: the keypress's control number. Each tab's Resume carries it, so a
+// Resume made in a tab after the keypress stands.
+async function relayPauseResumeAll(quick,made={order:reserveControl()}){
  const tabs=await chrome.tabs.query({url:'https://chatgpt.com/*'}).catch(()=>null);
  // Tabs that cannot be listed were not checked: never report an idle browser.
  if(!tabs)return {text:'Pause all could not check your tabs · try again',badge:'!',others:[]};
@@ -363,7 +371,7 @@ async function relayPauseResumeAll(quick){
   // A fresh chat has no conversation to mark yet: it stays paused for its own Resume.
   if(x.state.enabled===true&&relayUserPaused(x.state)&&!x.state.conversation)return {id:x.id,ok:false};
   if(!(x.state.paused===true&&!!x.state.pausedByAll&&x.state.pausedByAll===x.state.conversation))return null;
-  const r=await incoming({type:'CS3_RESUME',tabId:x.id,fromResumeAll:true},RELAY_SHORTCUT_SENDER).catch(()=>null);
+  const r=await incoming({type:'CS3_RESUME',tabId:x.id,fromResumeAll:true,pressOrder:made.order},RELAY_SHORTCUT_SENDER).catch(()=>null);
   return {id:x.id,ok:r?.ok===true};
  }));
  const marked=results.filter(Boolean),resumed=marked.filter(r=>r.ok).map(r=>r.id),left=marked.length-resumed.length;
@@ -374,9 +382,16 @@ async function relayPauseResumeAll(quick){
  return {text:(resumed.length===1?'Relay resumed in 1 conversation':`Relay resumed in ${resumed.length} conversations`)+
   (left?` · ${left} still paused`:'')+note,badge:'▶',others:resumed};
 }
-async function relayHandleCommand(command,tab){
+// made: the keypress's reservation; a press queued behind the same command
+// keeps its own when it is handled.
+async function relayHandleCommand(command,tab,made=null){
  const known=['toggle-conversation','pause-resume','continue-now','pause-resume-all'];
  if(!known.includes(command))return {ok:false,error:'unknown-command'};
+ // The keypress, before any await (the tab lookup below can take a while).
+ made=made||{order:reserveControl()};
+ // A Start made before a Pause all press does not use its Start grant
+ // (07-continuation-claims.js), even while this press waits its turn.
+ if(command==='pause-resume-all')relayPauseAllOrder=Math.max(relayPauseAllOrder,made.order);
  // An event without a tab (the browser window was not focused) belongs to the
  // tab that was active when it arrived: resolve it now, so the repeat rule,
  // a queued follow-up and the conversation binding all use that tab and the
@@ -392,14 +407,14 @@ async function relayHandleCommand(command,tab){
  for(const [k,at] of relayCommandLastEvent)if(now-at>=RELAY_COMMAND_REPEAT_MS&&!relayCommandRunning.has(k))relayCommandLastEvent.delete(k);
  relayCommandLastEvent.set(key,now);
  // An event while the same command still runs is handled once, after it.
- if(relayCommandRunning.has(key)){relayCommandFollowUp.set(key,tab);return {ok:false,error:'repeat-ignored'}}
+ if(relayCommandRunning.has(key)){relayCommandFollowUp.set(key,{tab,made});return {ok:false,error:'repeat-ignored'}}
  const quick=last!==undefined&&now-last<RELAY_COMMAND_REPEAT_MS;
  relayCommandRunning.add(key);
  try{
   const id=Number.isInteger(tab?.id)?tab.id:null,url=tab?.url;
-  const press=id===null?null:relayPressBinding(id,url);
+  const press=id===null?null:relayPressBinding(id,url,made.order);
   if(command==='pause-resume-all'){
-   const r=await relayPauseResumeAll(quick);
+   const r=await relayPauseResumeAll(quick,made);
    if(!r)return {ok:false,error:'repeat-ignored'};
    for(const other of r.others)if(other!==id)void relayFeedback(other,r.text,null);
    await relayFeedback(id,r.text,r.badge);
@@ -450,7 +465,7 @@ async function relayHandleCommand(command,tab){
   relayCommandLastEvent.set(key,Math.max(relayCommandLastEvent.get(key)||0,Date.now()));
   const followUp=relayCommandFollowUp.get(key);
   if(relayCommandFollowUp.delete(key))
-   void relayHandleCommand(command,followUp).catch(e=>log('shortcut failed',command,String(e)));
+   void relayHandleCommand(command,followUp.tab,followUp.made).catch(e=>log('shortcut failed',command,String(e)));
  }
 }
 chrome.commands?.onCommand.addListener((command,tab)=>{

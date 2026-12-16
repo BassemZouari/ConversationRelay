@@ -81,17 +81,32 @@ function setToggleBusy(on){
 }
 el('toggleTab').onclick=async()=>{
  if(toggleBusy)return;
+ // The click reserves its place among controls at once: a Start is dated
+ // and ordered from it, not from the request sent after the checks below
+ // (05-monitor-and-message-entry.js).
+ const pressed=chrome.runtime.sendMessage({type:'CS3_CONTROL_ORDER',tabId}).then(r=>r?.ok?r:null,()=>null);
  const chosen=settings();
+ // What the button offered at the click: Start, or Disable.
+ const offeredStart=lastDisplayedState?!lastDisplayedState.enabled:null;
  setToggleBusy(true);
  try{
+  // The page the click was made on: what this click changes is for it, not
+  // for whatever the tab shows after the checks below.
+  const pageBinding=await popupPageBinding();
+  if(!pageBinding.ok){feedback(pageBinding.error);return}
   const current=await request('CS3_STATE');
   if(!current?.ok){feedback(current?.error||'Unable to read tab status');return}
+  // Changed since the click (another Start or a Stop): do not do the
+  // opposite of what was clicked.
+  if(offeredStart!==null&&offeredStart===!!current.state.enabled){
+   display(current.state,false);feedback(current.state.enabled?'Relay is already on':'Relay is already off');return;
+  }
   if(current.state.enabled){
    // OFF is unconditional: do not make stopping depend on a settings write.
-   const off=await request('CS3_ENABLE',{enabled:false});
+   const off=await request('CS3_ENABLE',{enabled:false,pageBinding});
    if(!off?.ok){feedback(off?.error||'Unable to disable tab');return}
    await flushSettingsSave();
-   const saved=await request('CS3_SETTINGS',{settings:chosen});
+   const saved=await request('CS3_SETTINGS',{settings:chosen,pageBinding});
    if(saved?.ok)await refresh();
    else {const state=await request('CS3_STATE');if(state?.ok)display(state.state,false);}
    feedback(saved?.ok?'Disabled; settings saved':uiFormat('Disabled; settings could not be saved: {reason}',{reason:saved?.error||'unknown error'}));
@@ -101,9 +116,12 @@ el('toggleTab').onclick=async()=>{
   const preStall=engineStallInfo(health);
   if(preStall){offerEngineReload(preStall);return}
   await flushSettingsSave();
-  const saved=await request('CS3_SETTINGS',{settings:chosen});
+  const saved=await request('CS3_SETTINGS',{settings:chosen,pageBinding});
   if(!saved?.ok){const st=engineStallInfo(saved);if(st){offerEngineReload(st);return}feedback(saved?.error||'Settings could not be saved; tab status unchanged');return}
-  const r=await request('CS3_ENABLE',{enabled:true});
+  // A click Relay could not record cannot be ordered: never send it as new.
+  const press=await pressed;
+  if(!press){feedback('Relay could not record the click; please press Start again');return}
+  const r=await request('CS3_ENABLE',{enabled:true,pressOrder:press.order,pressToken:press.token,pageBinding});
   if(!r?.ok){const st=engineStallInfo(r);if(st){offerEngineReload(st);return}feedback(r?.error||'Unable to change status');return}
   await refresh();
  }catch(e){feedback(uiFormat('Activation failed: {reason}',{reason:String(e)}))}

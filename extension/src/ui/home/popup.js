@@ -144,18 +144,26 @@ const popupReadOnlyCommands=new Set([
  'CS3_RESUME_AT_STATUS','CS3_PRIVACY_STATUS','CS3_PRIVACY_DELETE_SAVED',
  'CS3_NIGHT_TRACE','CS3_QUEUE_HEALTH'
 ]);
-const request=async(type,extra={})=>{
+// The page a command is for: its conversation and Chrome document.
+const popupPageBinding=async()=>{
+ if(!Number.isInteger(tabId))return {ok:false,error:'popup-tab-unavailable'};
+ try{
+  const [shot]=await chrome.scripting.executeScript({target:{tabId,frameIds:[0]},
+   func:scChatPageIdentity});
+  if(shot?.frameId!==0||!/^https:\/\/chatgpt\.com(?:\/|$)/.test(shot.result?.href||''))
+   return {ok:false,error:'popup-page-identity-unavailable'};
+  return {ok:true,pageConversation:shot.result.conversation,popupDocumentId:shot.documentId||null};
+ }catch(_e){return {ok:false,error:'popup-page-identity-unavailable'};}
+};
+// A command bound earlier (pageBinding, from popupPageBinding) is for that
+// page; the worker refuses it if the tab shows another one by now.
+const request=async(type,{pageBinding=null,...extra}={})=>{
  const payload={type,tabId,...extra};
  if(!popupReadOnlyCommands.has(type)){
-  if(!Number.isInteger(tabId))return {ok:false,error:'popup-tab-unavailable'};
-  try{
-   const [shot]=await chrome.scripting.executeScript({target:{tabId,frameIds:[0]},
-    func:scChatPageIdentity});
-   if(shot?.frameId!==0||!/^https:\/\/chatgpt\.com(?:\/|$)/.test(shot.result?.href||''))
-    return {ok:false,error:'popup-page-identity-unavailable'};
-   payload.pageConversation=shot.result.conversation;
-   payload.popupDocumentId=shot.documentId||null;
-  }catch(_e){return {ok:false,error:'popup-page-identity-unavailable'};}
+  const bound=pageBinding||await popupPageBinding();
+  if(!bound.ok)return {ok:false,error:bound.error};
+  payload.pageConversation=bound.pageConversation;
+  payload.popupDocumentId=bound.popupDocumentId;
  }
  // v2.4.17.1: CS3_STATE is read-only. If the worker's storage lane is backed up it
  // may never answer; without a bound the popup sat on "Checking the current tab…"

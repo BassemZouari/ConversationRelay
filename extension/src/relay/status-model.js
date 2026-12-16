@@ -35,13 +35,21 @@
     'insufficient-evidence': 'The reply does not state a clear next step.',
     'quoted-content': 'The reply contains quoted or code text that Smart does not interpret.',
     'tentative-progress': 'The reply suggests another step without committing to it.',
+    'unseen-request': 'Smart could not see the request this work started from.',
+    'addresses-user': 'The reply ends by asking or telling you something.',
+    'reported-limit': 'The reply ends by reporting a stop or limit.',
   });
   const SMART_CONTINUED = Object.freeze({
     'concrete-next-action': 'Smart found a concrete next step.',
     'next-milestone-after-progress': 'The reply reports progress and identifies the next milestone.',
     'continuation-offer': 'Smart read the reply as an offer to keep going.',
     CONTINUE: 'Smart found a concrete next step.',
-    UNCERTAIN: 'Smart was unsure and your setting allows continuing.',
+    UNCERTAIN: 'The next step was unclear, so Relay kept going.',
+  });
+  // The first countdown after an explicit Start, which supplied what the mode
+  // could not tell from the reply alone (timing.js, scActivationGrant).
+  const STARTED = Object.freeze({
+    timing: 'You started Relay here; Timing measures the replies after this one.',
   });
   const seconds = ms => {
     const s = Math.max(0, Math.round(ms / 1000));
@@ -132,8 +140,11 @@
       return result('sending', 'active', 'Sending', `Sending “${phrase(s)}”.`, { reason: 'claimed' });
     }
     if (enabled && s.paused) {
-      const remaining = p && !p.claimedAt && finite(p.pauseRemainingMs) ? Math.max(0, p.pauseRemainingMs) : null;
-      // A policy pause keeps a full countdown (pauseRemainingMs) that Resume restarts.
+      const saved = p && !p.claimedAt && finite(p.pauseRemainingMs) ? Math.max(0, p.pauseRemainingMs) : null;
+      // Resume restarts a Smart or Timing hold from the current delay setting,
+      // whatever time was saved (06-user-controls-and-settings.js).
+      const full = Math.max(1000, Math.min(86400000, Number(s.settings?.delayMs) || 5000));
+      const remaining = saved !== null && (p.smartPause || p.timingPause) ? full : saved;
       const resumeNext = remaining !== null ? `Resume starts a ${seconds(remaining)} countdown, then sends “${phrase(s)}”.` :
         'Resume to continue this conversation.';
       if (p?.smartPause) {
@@ -160,7 +171,8 @@
       const total = Math.max(1000, Number(s.settings?.delayMs) || 5000);
       const remaining = finite(p.dueAt) ? Math.max(0, p.dueAt - now) : total;
       const continued = p.smartDecision === 'CONTINUE' && SMART_CONTINUED[p.smartDecisionReason] || SMART_CONTINUED[p.smartDecision];
-      const smartNote = continued ? ` ${continued}` : '';
+      const note = continued || STARTED[p.activationStart];
+      const smartNote = note ? ` ${note}` : '';
       return result('countdown', 'active', remaining > 0 ? `Continuing in ${Math.ceil(remaining / 1000)} s` : 'Continuing now',
         `Sends “${phrase(s)}”.${smartNote}`,
         { reason: 'scheduled', countdown: { dueAt: p.dueAt, remainingMs: remaining, totalMs: total, frozen: false } });
